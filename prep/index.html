@@ -1,0 +1,292 @@
+<title>Placement Prep Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: single narrow column, hairline separators, ink on paper with one blue accent */
+:root{
+  --bg:#fbfbfa; --fg:#151515; --muted:#6e6e6a; --faint:#a3a3a0; --line:#e7e7e4; --track:#ececea;
+  --accent:#2d5bdb; --good:#1f7a4d; --bad:#c0392b;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121212; --fg:#ececea; --muted:#9a9a96; --faint:#66665f; --line:#262624; --track:#2a2a28;
+  --accent:#7f9dff; --good:#5cc391; --bad:#ef7b6e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121212; --fg:#ececea; --muted:#9a9a96; --faint:#66665f; --line:#262624; --track:#2a2a28;
+  --accent:#7f9dff; --good:#5cc391; --bad:#ef7b6e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.wrap{max-width:720px;margin:0 auto;padding-block:56px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.25;text-wrap:balance}
+h1{font-size:1.75rem}
+h2{font-size:1rem}
+h3{font-size:.95rem}
+p{margin:0;text-wrap:pretty}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+section{display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+header p{color:var(--muted);max-width:60ch}
+
+/* today */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row .sub{color:var(--muted);font-size:.88rem}
+.row .task{min-width:0}
+.row .h{color:var(--muted);font-size:.88rem;white-space:nowrap}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto}.row .sub{grid-column:1 / -1;margin-bottom:-10px}}
+
+/* overview */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:1.5rem;font-weight:600;line-height:1.2}
+.stat span{color:var(--muted);font-size:.82rem}
+
+/* subjects */
+.subject{display:flex;flex-direction:column;gap:12px;padding:22px 0;border-top:1px solid var(--line)}
+.subject:last-child{border-bottom:1px solid var(--line)}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.status{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.status.good{color:var(--good)} .status.bad{color:var(--bad)}
+.bar{position:relative;height:4px;background:var(--track);border-radius:2px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--fg);border-radius:2px}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent);border-radius:1px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metrics div{display:flex;flex-direction:column}
+.metrics span{color:var(--muted);font-size:.78rem}
+.metrics b{font-weight:500;font-size:.95rem}
+.metrics b.late{color:var(--bad)}
+details summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;width:max-content}
+details summary::-webkit-details-marker{display:none}
+details summary:hover{color:var(--fg)}
+details summary::after{content:" +"}
+details[open] summary::after{content:" −"}
+ul.items{list-style:none;margin:10px 0 0;padding:0;max-height:360px;overflow-y:auto}
+ul.items li label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;font-size:.9rem;cursor:pointer}
+ul.items input{accent-color:var(--fg);margin:0;translate:0 2px}
+ul.items .meta{color:var(--faint);font-size:.8rem;white-space:nowrap}
+ul.items input:checked ~ .lbl{color:var(--faint);text-decoration:line-through}
+ul.items li.next .lbl{font-weight:500}
+ul.items li.next .meta{color:var(--accent)}
+
+/* timetable */
+.tt{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:.88rem}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:.8rem}
+td:first-child{color:var(--muted);white-space:nowrap}
+td.off{color:var(--faint)}
+.note{color:var(--muted);font-size:.85rem}
+
+/* resources */
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 16px;font-size:.9rem}
+dt{color:var(--muted)} dd{margin:0}
+@media (max-width:520px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="muted small" id="dateline"></span>
+    <h1>Placement Prep Plan</h1>
+    <p>Tick off what you finish. Each subject shows the hours a day you need to finish on time and when you'll finish at your current pace.</p>
+    <span class="muted small" id="savestate">Loading your progress…</span>
+  </header>
+
+  <section>
+    <h2>Today</h2>
+    <div class="rows" id="today"></div>
+  </section>
+
+  <section>
+    <div class="stats" id="summary"></div>
+  </section>
+
+  <section>
+    <h2>Subjects</h2>
+    <p class="note">The blue mark on each bar is where the plan says you should be at the start of today.</p>
+    <div id="tracks"></div>
+  </section>
+
+  <section>
+    <h2>Timetable</h2>
+    <div class="tt">
+      <table>
+        <thead><tr><th>Time</th><th>Mon – Fri</th><th>Saturday</th><th>Sunday</th></tr></thead>
+        <tbody>
+          <tr><td>10:00 – 1:30</td><td>DSA sprint</td><td>DSA sprint</td><td>DSA sprint + catch-up</td></tr>
+          <tr><td>3:00 – 5:00</td><td>Spring Boot*</td><td>Spring Boot*</td><td>Stock lecture</td></tr>
+          <tr><td>5:00 – 6:00</td><td>Spring Boot*</td><td>Spring Boot*</td><td>Aptitude mock</td></tr>
+          <tr><td>7:30 – 8:30</td><td>Aptitude</td><td>Aptitude + Core CS</td><td class="off">Off</td></tr>
+          <tr><td>8:30 – 9:00</td><td>Core CS</td><td>Aptitude + Core CS</td><td class="off">Off</td></tr>
+          <tr><td>9:00 – 9:30</td><td>Core CS</td><td>Stock live session</td><td class="off">Off</td></tr>
+          <tr><td>9:30 – 10:30</td><td class="off">Break</td><td>Stock live session</td><td class="off">Off</td></tr>
+          <tr><td>10:30 – 11:00</td><td>Chart practice</td><td>Stock live session</td><td class="off">Off</td></tr>
+          <tr><td>11:00 – 11:30</td><td>Chart practice</td><td>Spring Boot*</td><td class="off">Off</td></tr>
+          <tr><td>11:30 – 1:00</td><td>Spring Boot*</td><td>Spring Boot*</td><td class="off">Off</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">*After the Spring Boot checkpoint (planned for 29 Dec), 4:30–6:00 and 11:30–1:00 on weekdays become project time.</p>
+  </section>
+
+  <section>
+    <h2>Resources</h2>
+    <dl>
+      <dt>DSA</dt><dd><a href="https://perryvegehan.github.io/PWP_2_Months/" target="_blank" rel="noopener">60-Day Placement Sprint</a>. Stuck 30 minutes? Read the solution, re-solve it the next day.</dd>
+      <dt>Spring Boot</dt><dd><a href="https://spring.academy" target="_blank" rel="noopener">Spring Academy</a> as the main course, <i>Spring Start Here</i> for weeks 1–2, <a href="https://www.baeldung.com" target="_blank" rel="noopener">Baeldung</a> for lookups.</dd>
+      <dt>Aptitude</dt><dd class="muted">Not chosen yet. Pick one resource and use it for every topic.</dd>
+    </dl>
+  </section>
+</div>
+
+<script>
+const SPRINT=["Setup & First Program","If-Else, Loops, Conditionals","Functions, Arrays & Linked List Intro","Time & Space Complexity","Hashmaps & Sets","Two Pointers – Introduction","Two Pointers – Interview Questions","Two Pointers – Hard + Revision","Sliding Window – Fixed Size","Sliding Window – Variable Size","Sliding Window – Revision","Sliding Window – FAANG Level","Prefix Sum – Introduction","Prefix Sum – Advanced","Kadane's Algorithm","Kadane – Variants","Linked List – Basics & Slow/Fast","Linked List – Important Questions","Linked List – Cycle Detection","Linked List – Reversal Family","Merge Intervals – Introduction","Merge Intervals – Interview Questions","Stack – Fundamentals","Stack – Monotonic Stack","Binary Search – Fundamentals","Binary Search – Rotated Arrays","Binary Search on Answer","Binary Search – 2D & Hard","Heap – Introduction","Heap – Top K Pattern","Heap – Greedy Combination","Heap – Hard Problems","Recursion – Foundations","Recursion & Backtracking","Backtracking – Core Problems","Backtracking – Hard","Trees – Traversals","Trees – The Universal Pattern","Trees – LCA & BST Intro","Trees – BST Problems","Trees – Validation & Construction","Graphs – Representation & DFS/BFS","Graphs – Grid Problems","Graphs – Topological Sort & Bipartite","Graphs – Shortest Path Basics","Graphs – Dijkstra & Bellman-Ford","Graphs – MST & Word Ladder","DP – Introduction","DP – House Robber & Knapsack","DP – Subset Sum Family","DP – LIS & LCS","DP – Grid & Strings","DP – Hard & Full Revision","Bit Manipulation & Greedy","Mock 1 – Arrays, Strings & Hashing","Mock 2 – Linked List, Stack & Design","Mock 3 – Trees & Graphs","Mock 4 – DP, Greedy & Bit","Resume, Projects & AI Portfolio","Final Mock & Placement Strategy"];
+
+const DAY=86400000;
+const D=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((b-a)/DAY);
+const fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const h1=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,"");
+const today=new Date();today.setHours(0,0,0,0);
+
+const L=(id,label,h)=>({id,label,h});
+const TRACKS=[
+  {id:"dsa",name:"DSA sprint",start:"2026-12-01",deadline:"2027-01-29",budget:3,
+   items:SPRINT.map((t,i)=>({id:"d"+(i+1),label:`Day ${i+1} · ${t}`,h:3,date:ymd(addD(D("2026-12-01"),i))}))},
+  {id:"sb",name:"Spring Boot",start:"2026-12-01",deadline:"2026-12-28",budget:4,
+   items:[L("sb1","Java refresh: OOP, collections, streams, exceptions",9),L("sb2","Maven and a first app from Spring Initializr",3),L("sb3","Spring core: IoC, dependency injection, beans",6),L("sb4","REST controllers, request mapping, DTOs",8),L("sb5","Spring Data JPA and Hibernate basics",8),L("sb6","Connect MySQL or PostgreSQL",3),L("sb7","Entity relationships (one-to-many, many-to-many)",6),L("sb8","Validation, global exception handling, logging",5),L("sb9","Pagination and sorting",3),L("sb10","Build a small practice API end to end",12),L("sb11","Spring Security basics",6),L("sb12","JWT authentication and role-based access",8),L("sb13","Testing with JUnit and Mockito",6),L("sb14","Checkpoint: CRUD API with JPA + JWT login, no tutorial",8)]},
+  {id:"proj",name:"Projects",start:"2026-12-29",deadline:"2027-01-25",budget:3,after:"sb",
+   items:[L("p1","Plan the app: entities, endpoints, database schema",4),L("p2","CRUD APIs and JWT login",15),L("p3","File upload, email, calling external APIs",8),L("p4","React frontend connected to the APIs",15),L("p5","Forms, state and error handling",8),L("p6","Swagger / OpenAPI docs and caching",4),L("p7","Docker, then deploy backend and frontend",8),L("p8","README with screenshots and API docs",3),L("p9","Standout features or a second, smaller project",15),L("p10","Spring Boot interview questions, microservices theory",6)]},
+  {id:"apt",name:"Aptitude",start:"2026-12-01",deadline:"2027-01-29",budget:0.9,
+   items:[L("a1","Number system",3),L("a2","Percentages",2),L("a3","Ratio and proportion",2),L("a4","Profit and loss",3),L("a5","Simple and compound interest",2),L("a6","Averages, mixtures and alligations",3),L("a7","Time and work",3),L("a8","Time, speed and distance",3),L("a9","Series, coding-decoding",2),L("a10","Blood relations, directions",2),L("a11","Verbal: reading comprehension, sentence correction",4),L("a12","Permutations and combinations",3),L("a13","Probability",3),L("a14","Data interpretation",3),L("a15","Seating arrangement, puzzles",4),L("a16","Mock 1",1),L("a17","Mock 2",1),L("a18","Mock 3",1),L("a19","Mock 4 (TCS NQT paper)",1),L("a20","Mock 5 (Infosys paper)",1),L("a21","Mock 6",1)]},
+  {id:"cs",name:"Core CS",start:"2026-12-01",deadline:"2027-01-25",budget:0.9,
+   items:[L("c1","OOP: the 4 pillars",3),L("c2","OOP: interfaces, abstract classes, overloading vs overriding",3),L("c3","DBMS: ER model, keys, normalization",4),L("c4","SQL: joins, GROUP BY, subqueries, 20 practice queries",5),L("c5","DBMS: transactions, ACID, indexing",3),L("c6","OS: processes, threads, scheduling",4),L("c7","OS: deadlock, memory, paging",4),L("c8","CN: OSI, TCP vs UDP, HTTP, DNS",5),L("c9","System design basics: client-server, caching, load balancer",4),L("c10","Revise one-page notes for OOP, DBMS, OS, CN",3)]},
+  {id:"stock",name:"Stock market",start:"2026-12-05",deadline:"2027-01-31",budget:4/7,
+   items:Array.from({length:18},(_,i)=>{const w=Math.floor(i/2),sat=i%2===0,d=addD(D("2026-12-05"),w*7+(sat?0:1));
+     return {id:"s"+(i+1),label:sat?"Saturday live session":"Sunday lecture",h:2,date:ymd(d)}})}
+];
+
+let state={done:{}};
+const byId=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
+
+function calc(t){
+  const total=t.items.reduce((s,i)=>s+i.h,0);
+  const doneItems=t.items.filter(i=>state.done[i.id]);
+  const doneH=doneItems.reduce((s,i)=>s+i.h,0), rem=total-doneH;
+  let start=D(t.start); const dl=D(t.deadline);
+  if(t.after){const pre=calc(byId[t.after]); if(pre.rem===0&&today<start) start=new Date(today);}
+  const span=diff(start,dl)+1, planRate=total/span;
+  const expected=t.items[0].date ? t.items.filter(i=>D(i.date)<today).reduce((s,i)=>s+i.h,0)
+                                 : total*Math.min(Math.max(diff(start,today),0),span)/span;
+  const notStarted=today<start&&doneH===0;
+  const from=today>start?today:start, daysLeft=diff(from,dl)+1;
+  const need=rem===0?0:daysLeft>0?rem/daysLeft:rem;
+  const elapsed=diff(start,today);
+  let pace=doneH>0?doneH/Math.max(elapsed,1):0, projected=false;
+  if(pace===0||notStarted){pace=t.budget;projected=true;}
+  let eta;
+  if(rem===0){eta=doneItems.map(i=>D(state.done[i.id])).sort((a,b)=>b-a)[0]||today;}
+  else eta=addD(from,Math.max(0,Math.ceil(rem/pace)-1));
+  const ahead=(doneH-expected)/planRate;
+  let status;
+  if(rem===0) status=["Done","good"];
+  else if(notStarted) status=["Starts "+fmt(start),""];
+  else if(ahead<=-1) status=[`${Math.round(-ahead)} day${Math.round(-ahead)===1?"":"s"} behind`,"bad"];
+  else if(ahead>=1) status=[`${Math.round(ahead)} day${Math.round(ahead)===1?"":"s"} ahead`,"good"];
+  else status=["On track","good"];
+  const todo=[]; let cum=0;
+  if(!notStarted&&rem>0){
+    const target=Math.max(need,0.5);
+    for(const i of t.items){ if(state.done[i.id]) continue; todo.push(i); cum+=i.h; if(cum>=target-0.01) break; }
+  }
+  return {total,doneH,rem,start,dl,expected,need,pace,projected,eta,status,notStarted,todo,late:rem>0&&eta>dl};
+}
+
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const tracksEl=document.getElementById("tracks");
+function render(){
+  const C=TRACKS.map(t=>[t,calc(t)]);
+  const sprintDay=diff(D("2026-12-01"),today)+1;
+  document.getElementById("dateline").textContent=today.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+(sprintDay>=1&&sprintDay<=60?` · Sprint day ${sprintDay} of 60`:"");
+
+  const rows=C.filter(([,c])=>c.todo.length).map(([t,c])=>{
+    const first=c.todo[0], more=c.todo.length-1;
+    const hrs=Math.max(Math.min(c.need,c.todo.reduce((s,i)=>s+i.h,0)),0.5);
+    return `<div class="row"><span class="sub">${t.name}</span><span class="task">${esc(first.label)}${more>0?` <span class="muted">+${more} more</span>`:""}</span><span class="h">${h1(hrs)} h</span></div>`;
+  }).join("");
+  document.getElementById("today").innerHTML=rows||`<p class="muted">Nothing due today.</p>`;
+
+  const allTotal=C.reduce((s,[,c])=>s+c.total,0), allDone=C.reduce((s,[,c])=>s+c.doneH,0);
+  const lastEta=C.map(([,c])=>c.eta).sort((a,b)=>b-a)[0];
+  const behind=C.filter(([,c])=>c.status[1]==="bad").length;
+  const needToday=C.reduce((s,[,c])=>s+(c.notStarted?0:c.need),0);
+  document.getElementById("summary").innerHTML=`
+    <div class="stat"><b>${Math.round(allDone/allTotal*100)}%</b><span>${h1(allDone)} of ${h1(allTotal)} h done</span></div>
+    <div class="stat"><b>${h1(needToday)} h</b><span>needed per day</span></div>
+    <div class="stat"><b>${fmt(lastEta)}</b><span>all done at your pace</span></div>
+    <div class="stat"><b>${behind}</b><span>subject${behind===1?"":"s"} behind</span></div>`;
+
+  const open=new Set([...tracksEl.querySelectorAll("details[open]")].map(d=>d.dataset.t));
+  tracksEl.innerHTML=C.map(([t,c])=>{
+    const pct=c.doneH/c.total*100, exp=Math.min(c.expected/c.total*100,100);
+    const nextId=c.todo[0]?.id, doneN=t.items.filter(i=>state.done[i.id]).length;
+    const items=t.items.map(i=>{const d=state.done[i.id];
+      const meta=d?fmt(D(d)):(i.date?fmt(D(i.date)):h1(i.h)+" h");
+      return `<li class="${i.id===nextId?"next":""}"><label><input type="checkbox" id="${i.id}" ${d?"checked":""}><span class="lbl">${esc(i.label)}</span><span class="meta">${meta}</span></label></li>`}).join("");
+    return `<article class="subject">
+      <div class="shead"><h3>${t.name}</h3><span class="status ${c.status[1]}">${c.status[0]}</span></div>
+      <div class="bar" role="progressbar" aria-label="${t.name} progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i>${c.notStarted||c.rem===0?"":`<u style="left:calc(${exp}% - 1px)"></u>`}</div>
+      <div class="metrics">
+        <div><span>Done</span><b>${h1(c.doneH)} / ${h1(c.total)} h</b></div>
+        <div><span>Need per day</span><b>${c.rem===0?"–":h1(c.need)+" h"}</b></div>
+        <div><span>${c.rem===0?"Finished":c.projected?"Finish (planned pace)":"Finish (your pace)"}</span><b class="${c.late?"late":""}">${fmt(c.eta)}</b></div>
+        <div><span>Deadline</span><b>${fmt(c.dl)}</b></div>
+      </div>
+      <details data-t="${t.id}" ${open.has(t.id)?"open":""}><summary>${doneN} of ${t.items.length} tasks</summary><ul class="items">${items}</ul></details>
+    </article>`;
+  }).join("");
+}
+
+// ---- saving: account database when available, else this browser ----
+const LKEY="placement-tracker-v1";
+let ref=null, dirty=false, chain=Promise.resolve();
+const saveEl=document.getElementById("savestate");
+function save(){
+  try{localStorage.setItem(LKEY,JSON.stringify(state))}catch(e){}
+  if(!ref) return;
+  dirty=true;
+  chain=chain.then(async()=>{
+    if(!dirty) return; dirty=false;
+    try{await ref.set({done:state.done});saveEl.textContent="Saved to your account.";}
+    catch(e){saveEl.textContent=e&&e.code==="invalid_argument"?"You can view this tracker but not change it.":"Couldn't save just now. Try ticking again in a moment.";}
+  });
+}
+tracksEl.addEventListener("change",e=>{
+  const i=e.target; if(!i.matches("input[type=checkbox]")) return;
+  if(i.checked) state.done[i.id]=ymd(today); else delete state.done[i.id];
+  render(); save();
+});
+
+try{const s=JSON.parse(localStorage.getItem(LKEY)); if(s&&s.done) state=s;}catch(e){}
+render();
+
+(async()=>{
+  const db=window.claude&&window.claude.use?await window.claude.use("db").catch(()=>null):null;
+  if(!db){saveEl.textContent="Progress is saved in this browser only.";return;}
+  ref=db.doc("tracker/state");
+  let timer=setTimeout(()=>{saveEl.textContent="Can't reach your saved progress yet. Showing what this browser has.";},10000);
+  ref.onSnapshot(s=>{
+    if(s.exists){const d=s.data(); state={done:{...(d.done||{})}};}
+    if(!s.metadata.fromCache){clearTimeout(timer);saveEl.textContent="Saved to your account.";}
+    render();
+  },e=>{clearTimeout(timer);saveEl.textContent="Couldn't load saved progress. Ticks are kept in this browser only.";ref=null;});
+})();
+</script>
