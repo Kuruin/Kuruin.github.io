@@ -249,6 +249,7 @@
         .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
         .tile { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); }
         .tile img { width: 20px; height: 20px; border-radius: 4px; }
+        .tile.x svg { width: 15px; height: 15px; fill: var(--text-2); stroke: none; }
         .tile .letter { font-weight: 600; font-size: .9375rem; color: var(--text-2); }
 
         .card-actions { margin-left: auto; display: flex; gap: 2px; position: relative; z-index: 2; opacity: 0; transition: opacity 150ms ease; }
@@ -730,7 +731,8 @@
         };
 
         // Site icon via Google's favicon service; if it fails, a document-level handler swaps in the letter.
-        const tile = (item) => `<span class="tile" aria-hidden="true"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domainOf(item.url))}&sz=64" alt="" loading="lazy" referrerpolicy="no-referrer" data-letter="${esc(firstLetter(item.title || domainOf(item.url)))}"></span>`;
+        // Posts saved from X (tips, videos) get the X mark; its favicon doesn't load through the favicon service.
+        const tile = (item) => postUrl(item.url) ? `<span class="tile x" aria-hidden="true">${icon('xlogo')}</span>` : `<span class="tile" aria-hidden="true"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domainOf(item.url))}&sz=64" alt="" loading="lazy" referrerpolicy="no-referrer" data-letter="${esc(firstLetter(item.title || domainOf(item.url)))}"></span>`;
         document.addEventListener('error', (e) => {
             const img = e.target;
             if (!(img instanceof HTMLImageElement) || !img.closest('.tile')) return;
