@@ -262,6 +262,13 @@
         .card-meta { display: flex; gap: 6px; min-width: 0; font-size: .75rem; color: var(--text-3); }
         .card-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .card-meta span + span::before { content: '·'; margin-right: 6px; }
+        .card-src { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; padding: 2px 8px 2px 7px; border-radius: 999px; font-size: .75rem; border: 1px solid var(--border); color: var(--text-2); text-decoration: none; transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+        .card-src svg { width: 11px; height: 11px; fill: currentColor; stroke: none; }
+        .card-src:hover { color: var(--text); border-color: var(--border-strong); background: var(--hover); }
+        .card-src:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+        .drawer-foot .src { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); text-decoration: none; }
+        .drawer-foot .src svg { width: 12px; height: 12px; fill: currentColor; stroke: none; }
+        .drawer-foot .src:hover { color: var(--text); }
         .card-note { margin-top: 6px; font-size: .8125rem; color: var(--text-2); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
         .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; position: relative; z-index: 2; min-width: 0; }
         .card-tags:empty { display: none; }
@@ -485,6 +492,7 @@
         <symbol id="i-pen" viewBox="0 0 24 24"><path d="M15.5 5.5 18.5 8.5M4.5 19.5l1-4L16 5a2.1 2.1 0 0 1 3 3L8.5 18.5z" /></symbol>
         <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5v5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5" /></symbol>
         <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 12.5h9.4L17.5 7M9.5 7V4.5h5V7" /></symbol>
+        <symbol id="i-xlogo" viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" /></symbol>
         <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></symbol>
         <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" /></symbol>
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" /></symbol>
@@ -589,7 +597,7 @@
             { group: 'Assets', icon: 'shapes', sections: ['Icon packs', 'Illustrations & 3D', 'Fonts', 'Images & textures'] },
             { group: 'Building blocks', icon: 'blocks', sections: ['Components', 'Animation libraries', 'Utilities', 'CSS & styling'] },
             { group: 'AI workflow', icon: 'wand', sections: ['Design skills', 'Skill combos', 'Prompts & templates'] },
-            { group: 'Learning', icon: 'book', sections: ['Articles', 'Courses & videos', 'People'] }
+            { group: 'Learning', icon: 'book', sections: ['Articles', 'Courses & videos', 'Tips from X', 'People'] }
         ];
         const SECTIONS = TAXONOMY.flatMap((g) => g.sections);
 
@@ -739,6 +747,9 @@
         const clipTag = (t) => (t.length <= 48 ? t : (t.slice(0, 48).match(/^(.{12,}?)[-_\s][^-_\s]*$/) || [, t.slice(0, 48)])[1]);
         const cleanTags = (v) => (Array.isArray(v) ? [...new Set(v.filter((t) => typeof t === 'string').map((t) => clipTag(t.trim().replace(/^#/, '').toLowerCase())).filter(Boolean))] : []);
 
+        // The X post a link was found in, e.g. https://x.com/someone/status/123. Anything else is dropped.
+        const postUrl = (v) => (/^https:\/\/x\.com\/\w{1,30}\/status\/\d{5,25}$/.test(str(v)) ? str(v) : '');
+
         function cleanItems(list, keys = new Set()) {
             return (Array.isArray(list) ? list : []).flatMap((i) => {
                 if (!i || typeof i !== 'object') return [];
@@ -754,6 +765,7 @@
                     section: SECTIONS.find((s) => s.toLowerCase() === section.toLowerCase()) || section,
                     tags: cleanTags(i.tags),
                     note: str(i.note).slice(0, 2000),
+                    source: postUrl(i.source),
                     starred: i.starred === true,
                     added: Number.isFinite(i.added) ? i.added : Date.now(),
                     updated: Number.isFinite(i.updated) ? i.updated : Date.now()
@@ -797,8 +809,8 @@
         const cloud = { client: null, ready: false, loaded: false, editor: false, email: '', synced: new Map(), busy: false, again: false, warned: false };
         let syncTimer = null;
 
-        const toRow = (i) => ({ id: i.id, url: i.url, title: i.title, section: i.section, tags: i.tags, note: i.note, starred: i.starred, added: new Date(i.added).toISOString(), updated: new Date(i.updated).toISOString() });
-        const fromRow = (r) => ({ ...r, added: Date.parse(r.added), updated: Date.parse(r.updated) });
+        const toRow = (i) => ({ id: i.id, url: i.url, title: i.title, section: i.section, tags: i.tags, note: i.note, source: i.source || '', starred: i.starred, added: new Date(i.added).toISOString(), updated: new Date(i.updated).toISOString() });
+        const fromRow = (r) => ({ ...r, source: postUrl(r.source), added: Date.parse(r.added), updated: Date.parse(r.updated) });
         const snapshot = (i) => JSON.stringify(toRow(i));
 
         function setEditor(editor, email = '') {
@@ -1105,7 +1117,7 @@
                     <p class="card-meta"><span>${esc(domain)}</span>${showSection ? `<span dir="auto">${esc(item.section)}</span>` : ''}</p>
                     ${item.note ? `<p class="card-note" dir="auto">${esc(item.note)}</p>` : ''}
                 </div>
-                <div class="card-tags">${tags}</div>
+                <div class="card-tags">${tags}${item.source && item.source !== item.url ? `<a class="card-src press" href="${esc(item.source)}" target="_blank" rel="noopener" aria-label="Open the X post ${name} came from" title="Open the X post this came from">${icon('xlogo')}Post</a>` : ''}</div>
                 ${ctx.triage ? `<label class="move"><span class="sr-only">Move ${name} to a section</span><select data-move>${ctx.cardOptions}</select></label>` : ''}
             </article>`;
         }
@@ -1502,7 +1514,7 @@
                     <label class="field"><span>Note</span><textarea class="input" id="fNote" rows="4" placeholder="Great for empty-state illustrations" dir="auto" maxlength="2000">${esc(item.note)}</textarea></label>
                 </div>
                 <div class="drawer-foot">
-                    <span class="meta">Added ${new Date(item.added).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                    <span class="meta">Added ${new Date(item.added).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}${item.source && item.source !== item.url ? ` · <a class="src" href="${esc(item.source)}" target="_blank" rel="noopener">${icon('xlogo')}From this post</a>` : ''}</span>
                     <button class="btn-quiet press${item.starred ? ' on' : ''}" id="fStar" aria-pressed="${item.starred}">${icon('star')}${item.starred ? 'Starred' : 'Star'}</button>
                     <button class="btn-quiet press" id="fDelete">${icon('trash')}Delete</button>
                 </div>`;
