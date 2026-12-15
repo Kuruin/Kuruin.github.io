@@ -2,138 +2,428 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfa">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f2">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
 <title>Placement Prep Plan</title>
-<meta name="claude:search" content="A personal placement-prep tracker with tick-off tasks for a DSA sprint, Spring Boot, a project, TCS NQT aptitude, Core CS and a stock market course. It shows hours needed per day, projected finish dates and a weekly timetable, in a quiet single-column layout. Also a study planner or exam countdown.">
+<meta name="claude:search" content="A personal placement-prep tracker with tick-off tasks for a DSA sprint, Spring Boot, a project, TCS NQT aptitude, Core CS and a stock market course. Two designs to pick from: a quiet single page, or one chosen view such as today, a task board, a week plan, a timeline of every subject or a study streak calendar. Shows hours needed per day and projected finish dates. Also a study planner or exam countdown.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap">
 <style>
+@font-face{font-family:"Inter Fallback";src:local("Arial");ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%;size-adjust:107.4%}
+@font-face{font-family:"Geist Fallback";src:local("Arial");size-adjust:104%;ascent-override:92%;descent-override:22%;line-gap-override:0%}
+/* ---- shared by both designs ---- */
+:root{color-scheme:light dark}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0}
+body[data-design=classic] #views,body[data-design=views] #classic{display:none}
+
+/* Settings button: same quiet text button in both headers, 44px tall without taking 44px of layout */
+:is(#classic,#views) .setbtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px;color:var(--muted);font-size:.85rem;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap}
+:is(#classic,#views) .setbtn:focus-visible{outline:2px solid var(--pt,var(--accent));outline-offset:2px;border-radius:4px}
+@media (hover:hover) and (pointer:fine){:is(#classic,#views) .setbtn:hover{color:var(--ink,var(--fg))}}
+
+/* Design chooser / settings */
+body[data-design] #design{width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:0;border-radius:18px;padding:0;background:var(--card,var(--bg));color:inherit;font:inherit;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+body[data-design] #design::backdrop{background:rgba(0,0,0,.45)}
+body[data-design] #design .dz{display:flex;flex-direction:column;gap:20px;padding:clamp(20px,5vw,28px)}
+body[data-design] #design .dz-head{display:flex;flex-direction:column;gap:6px}
+body[data-design] #design .dz h2{font-size:1.3rem;font-weight:600;line-height:1.2;margin:0}
+body[data-design] #design .dz-sub{color:var(--muted);font-size:.9rem;margin:0}
+body[data-design] #design .dz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:480px){body[data-design] #design .dz-opts{grid-template-columns:1fr}}
+body[data-design] #design .dz-opt{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body[data-design] #design .dz-opt:has(:checked){box-shadow:inset 0 0 0 2px var(--pt,var(--accent))}
+body[data-design] #design .dz-opt:has(:focus-visible){outline:2px solid var(--pt,var(--accent));outline-offset:2px}
+body[data-design] #design .dz-opt input{position:absolute;opacity:0;pointer-events:none}
+body[data-design] #design .dz-opt b{font-weight:600;font-size:.98rem}
+body[data-design] #design .dz-desc{color:var(--muted);font-size:.85rem;line-height:1.4}
+/* Sketches of each layout, drawn with boxes only */
+body[data-design] #design .dz-pic{display:grid;gap:6px;height:112px;padding:12px;border-radius:10px;background:var(--bg);margin-bottom:4px}
+body[data-design] #design .dz-pic i,body[data-design] #design .dz-pic em{display:block;border-radius:3px;background:var(--track)}
+body[data-design] #design .dz-classic{grid-template-rows:8px 14px repeat(3,1fr);padding-inline:22%}
+body[data-design] #design .dz-classic i:nth-child(2){background:var(--muted);opacity:.5;width:70%}
+body[data-design] #design .dz-views{grid-template-columns:repeat(4,1fr);grid-template-rows:10px 1fr}
+body[data-design] #design .dz-views em{grid-column:1/-1;width:60%;background:var(--muted);opacity:.5}
+body[data-design] #design .dz-opt:has(:checked) .dz-pic i:first-of-type{background:var(--pt,var(--accent));opacity:.55}
+body[data-design] #design .dz-acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+body[data-design] #design .dz-btn{font:inherit;font-size:.92rem;font-weight:500;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}
+body[data-design] #design .dz-ok{background:var(--ink,var(--fg));color:var(--bg);border-color:var(--ink,var(--fg))}
+body[data-design] #design .dz-btn:active{transform:scale(0.97)}
+body[data-design] #design .dz-btn:focus-visible{outline:2px solid var(--pt,var(--accent));outline-offset:2px}
+body[data-design] #design.welcome #design-cancel{display:none}
+/* Opens like a modal: centred, from 97% and transparent; closes faster than it opens */
+body[data-design] #design{transition:opacity 160ms cubic-bezier(0.23,1,0.32,1),transform 160ms cubic-bezier(0.23,1,0.32,1),overlay 160ms allow-discrete,display 160ms allow-discrete}
+body[data-design] #design[open]{transition-duration:240ms}
+body[data-design] #design:not([open]){opacity:0;transform:scale(0.97)}
+body[data-design] #design::backdrop{transition:opacity 160ms cubic-bezier(0.23,1,0.32,1),overlay 160ms allow-discrete,display 160ms allow-discrete}
+body[data-design] #design:not([open])::backdrop{opacity:0}
+@starting-style{body[data-design] #design[open]{opacity:0;transform:scale(0.97)}body[data-design] #design[open]::backdrop{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  body[data-design] #design:not([open]){transform:none}
+  @starting-style{body[data-design] #design[open]{transform:none}}
+  body[data-design] #design .dz-btn:active{transform:none;opacity:.7}
+}
+/* Narrow screens: cards go side-by-side with their sketch so the confirm button stays on screen */
+@media (max-width:480px){
+  body[data-design] #design .dz-opt{display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:2px;align-items:start}
+  body[data-design] #design .dz-pic{grid-row:1/3;height:72px;padding:8px;gap:4px;margin:0}
+  body[data-design] #design .dz-classic{grid-template-rows:5px 8px repeat(3,1fr);padding-inline:14%}
+  body[data-design] #design .dz-views{grid-template-rows:6px 1fr}
+}
+
+/* "Open Views on": only while Views is the selected card; fades in when it appears */
+body[data-design] #design .dz-start{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;transition:opacity 150ms cubic-bezier(0.23,1,0.32,1),display 150ms allow-discrete}
+@starting-style{body[data-design] #design .dz-start{opacity:0}}
+body[data-design] #design:has(.dz-opt input[value=classic]:checked) .dz-start{display:none;opacity:0}
+body[data-design] #design .dz-start legend{padding:0;margin-bottom:8px;font-size:.85rem;color:var(--muted)}
+body[data-design] #design .dz-seg{display:flex;flex-wrap:wrap;gap:6px}
+body[data-design] #design .dz-seg label{position:relative;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body[data-design] #design .dz-seg input{position:absolute;opacity:0;pointer-events:none}
+body[data-design] #design .dz-seg span{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:.88rem;font-weight:500}
+body[data-design] #design .dz-seg input:checked+span{background:var(--ink,var(--fg));color:var(--bg);box-shadow:none}
+body[data-design] #design .dz-seg input:focus-visible+span{outline:2px solid var(--pt,var(--accent));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){body[data-design] #design .dz-start{transition-duration:0s}}
+/* Short screens: the box scrolls, so keep the confirm button pinned to its bottom edge */
+body[data-design] #design .dz-acts{position:sticky;bottom:calc(-1 * clamp(20px,5vw,28px));margin:0 calc(-1 * clamp(20px,5vw,28px)) calc(-1 * clamp(20px,5vw,28px));padding:12px clamp(20px,5vw,28px) clamp(20px,5vw,28px);background:var(--card,var(--bg))}
+
+/* ---- Classic design ---- */
+
 /* Layout: single narrow column, hairline separators, ink on paper with one blue accent */
-:root{
+body[data-design=classic]{
   --bg:#fbfbfa; --fg:#151515; --muted:#6e6e6a; --faint:#a3a3a0; --line:#e7e7e4; --track:#ececea;
   --accent:#2d5bdb; --good:#1f7a4d; --bad:#c0392b;
   --font:"Inter","Inter Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme:dark){body[data-design=classic]{
   --bg:#121212; --fg:#ececea; --muted:#9a9a96; --faint:#66665f; --line:#262624; --track:#2a2a28;
   --accent:#7f9dff; --good:#5cc391; --bad:#ef7b6e; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#121212; --fg:#ececea; --muted:#9a9a96; --faint:#66665f; --line:#262624; --track:#2a2a28;
-  --accent:#7f9dff; --good:#5cc391; --bad:#ef7b6e; color-scheme:dark}
-@font-face{font-family:"Inter Fallback";src:local("Arial");ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%;size-adjust:107.4%}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
-.wrap{max-width:720px;margin:0 auto;padding-top:max(56px,env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
-h1,h2,h3{margin:0;font-weight:600;line-height:1.25;text-wrap:balance}
-h1{font-size:1.75rem}
-h2{font-size:1rem}
-h3{font-size:.95rem}
-p{margin:0;text-wrap:pretty}
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-a{color:var(--accent);text-decoration:none}
-@media (hover:hover) and (pointer:fine){a:hover{text-decoration:underline}details summary:hover{color:var(--fg)}}
-a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
-.muted{color:var(--muted)}
-.small{font-size:.85rem}
-section{display:flex;flex-direction:column;gap:16px}
-header{display:flex;flex-direction:column;gap:10px}
-header p{color:var(--muted);max-width:60ch}
+
+
+body[data-design=classic] *{box-sizing:border-box}
+body[data-design=classic]{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+body[data-design=classic] .wrap{max-width:720px;margin:0 auto;padding-top:max(56px,env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+body[data-design=classic] h1,body[data-design=classic] h2,body[data-design=classic] h3{margin:0;font-weight:600;line-height:1.25;text-wrap:balance}
+body[data-design=classic] h1{font-size:1.75rem}
+body[data-design=classic] h2{font-size:1rem}
+body[data-design=classic] h3{font-size:.95rem}
+body[data-design=classic] p{margin:0;text-wrap:pretty}
+body[data-design=classic] a{color:var(--accent);text-decoration:none}
+@media (hover:hover) and (pointer:fine){body[data-design=classic] a:hover{text-decoration:underline}body[data-design=classic] details summary:hover{color:var(--fg)}}
+body[data-design=classic] a:focus-visible,body[data-design=classic] summary:focus-visible,body[data-design=classic] input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+body[data-design=classic] .muted{color:var(--muted)}
+body[data-design=classic] .small{font-size:.85rem}
+body[data-design=classic] section{display:flex;flex-direction:column;gap:16px}
+body[data-design=classic] header{display:flex;flex-direction:column;gap:10px}
+body[data-design=classic] header p{color:var(--muted);max-width:60ch}
 
 /* today */
-.rows{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
-.row:last-child{border-bottom:1px solid var(--line)}
-.row .sub{color:var(--muted);font-size:.88rem}
-.row .task{min-width:0}
-.row .h{color:var(--muted);font-size:.88rem;white-space:nowrap}
-@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto}.row .sub{grid-column:1 / -1;margin-bottom:-10px}}
+body[data-design=classic] .rows{display:flex;flex-direction:column}
+body[data-design=classic] .row{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+body[data-design=classic] .row:last-child{border-bottom:1px solid var(--line)}
+body[data-design=classic] .row .sub{color:var(--muted);font-size:.88rem}
+body[data-design=classic] .row .task{min-width:0}
+body[data-design=classic] .row .h{color:var(--muted);font-size:.88rem;white-space:nowrap}
+@media (max-width:520px){body[data-design=classic] .row{grid-template-columns:minmax(0,1fr) auto}body[data-design=classic] .row .sub{grid-column:1 / -1;margin-bottom:-10px}}
 
 /* overview */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat{display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:1.5rem;font-weight:600;line-height:1.2}
-.stat span{color:var(--muted);font-size:.82rem}
+body[data-design=classic] .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+@media (max-width:560px){body[data-design=classic] .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body[data-design=classic] .stat{display:flex;flex-direction:column;gap:2px}
+body[data-design=classic] .stat b{font-size:1.5rem;font-weight:600;line-height:1.2}
+body[data-design=classic] .stat span{color:var(--muted);font-size:.82rem}
 
 /* subjects */
-.subject{display:flex;flex-direction:column;gap:12px;padding:22px 0;border-top:1px solid var(--line)}
-.subject:last-child{border-bottom:1px solid var(--line)}
-.shead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.status{font-size:.85rem;color:var(--muted);white-space:nowrap}
-.status.good{color:var(--good)} .status.bad{color:var(--bad)}
-.bar{position:relative;height:4px;background:var(--track);border-radius:2px}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--fg);border-radius:2px;transform-origin:left center}
-.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent);border-radius:1px}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media (max-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.metrics div{display:flex;flex-direction:column}
-.metrics span{color:var(--muted);font-size:.78rem}
-.metrics b{font-weight:500;font-size:.95rem}
-.metrics b.late{color:var(--bad)}
-details summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;width:max-content;padding:12px 0;margin:-12px 0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-details summary:active{color:var(--fg)}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:" +"}
-details[open] summary::after{content:" −"}
-ul.items{list-style:none;margin:10px 0 0;padding:0 12px 0 0;max-height:360px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-ul.items li label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:11px 0;font-size:.9rem;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-ul.items input{accent-color:var(--fg);margin:0;translate:0 2px}
-ul.items li label:active .lbl{opacity:.6}
-ul.items .meta{color:var(--faint);font-size:.8rem;white-space:nowrap}
-ul.items input:checked ~ .lbl{color:var(--faint);text-decoration:line-through}
-ul.items li.next .lbl{font-weight:500}
-ul.items li.next .meta{color:var(--accent)}
-.hard{color:var(--faint);font-size:.78rem;margin-left:6px}
+body[data-design=classic] .subject{display:flex;flex-direction:column;gap:12px;padding:22px 0;border-top:1px solid var(--line)}
+body[data-design=classic] .subject:last-child{border-bottom:1px solid var(--line)}
+body[data-design=classic] .shead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+body[data-design=classic] .status{font-size:.85rem;color:var(--muted);white-space:nowrap}
+body[data-design=classic] .status.good{color:var(--good)} body[data-design=classic] .status.bad{color:var(--bad)}
+body[data-design=classic] .bar{position:relative;height:4px;background:var(--track);border-radius:2px}
+body[data-design=classic] .bar i{position:absolute;inset:0 auto 0 0;background:var(--fg);border-radius:2px;transform-origin:left center}
+body[data-design=classic] .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent);border-radius:1px}
+body[data-design=classic] .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:560px){body[data-design=classic] .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body[data-design=classic] .metrics div{display:flex;flex-direction:column}
+body[data-design=classic] .metrics span{color:var(--muted);font-size:.78rem}
+body[data-design=classic] .metrics b{font-weight:500;font-size:.95rem}
+body[data-design=classic] .metrics b.late{color:var(--bad)}
+body[data-design=classic] details summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;width:max-content;padding:12px 0;margin:-12px 0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body[data-design=classic] details summary:active{color:var(--fg)}
+body[data-design=classic] details summary::-webkit-details-marker{display:none}
+body[data-design=classic] details summary::after{content:" +"}
+body[data-design=classic] details[open] summary::after{content:" −"}
+body[data-design=classic] ul.items{list-style:none;margin:10px 0 0;padding:0 12px 0 0;max-height:360px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+body[data-design=classic] ul.items li label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:11px 0;font-size:.9rem;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body[data-design=classic] ul.items input{accent-color:var(--fg);margin:0;translate:0 2px}
+body[data-design=classic] ul.items li label:active .lbl{opacity:.6}
+body[data-design=classic] ul.items .meta{color:var(--faint);font-size:.8rem;white-space:nowrap}
+body[data-design=classic] ul.items input:checked ~ .lbl{color:var(--faint);text-decoration:line-through}
+body[data-design=classic] ul.items li.next .lbl{font-weight:500}
+body[data-design=classic] ul.items li.next .meta{color:var(--accent)}
+body[data-design=classic] .hard{color:var(--faint);font-size:.78rem;margin-left:6px}
 
 /* sync between the claude.ai copy and kuruin.github.io/prep */
-.sync .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.sync input{flex:1 1 220px;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
-.sync .note{margin-top:8px}
-button{font:inherit;font-size:.9rem;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}
-button:active{transform:scale(0.97)}
-button:focus-visible,.sync input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){button:hover{background:var(--track)}}
-@media (prefers-reduced-motion:reduce){button:active{transform:none;opacity:.7}}
+body[data-design=classic] .sync .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+body[data-design=classic] .sync input{flex:1 1 220px;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+body[data-design=classic] .sync .note{margin-top:8px}
+body[data-design=classic] button{font:inherit;font-size:.9rem;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}
+body[data-design=classic] button:active{transform:scale(0.97)}
+body[data-design=classic] button:focus-visible,body[data-design=classic] .sync input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){body[data-design=classic] button:hover{background:var(--track)}}
+@media (prefers-reduced-motion:reduce){body[data-design=classic] button:active{transform:none;opacity:.7}}
 
 /* timetable */
-.tt{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:540px;font-size:.88rem}
-th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:500;color:var(--muted);font-size:.8rem}
-td:first-child{color:var(--muted);white-space:nowrap}
-td.off{color:var(--faint)}
+body[data-design=classic] .tt{overflow-x:auto}
+body[data-design=classic] table{border-collapse:collapse;width:100%;min-width:540px;font-size:.88rem}
+body[data-design=classic] th,body[data-design=classic] td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body[data-design=classic] th{font-weight:500;color:var(--muted);font-size:.8rem}
+body[data-design=classic] td:first-child{color:var(--muted);white-space:nowrap}
+body[data-design=classic] td.off{color:var(--faint)}
 @media (max-width:600px){
-  .tt table{min-width:0}
-  .tt thead{display:none}
-  .tt tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
-  .tt td{display:flow-root;border:0;padding:3px 0 3px 6.5em}
-  .tt td::before{content:attr(data-l);float:left;width:6em;margin-left:-6.5em;color:var(--muted);font-size:.8rem}
-  .tt td:first-child{padding-left:0;color:var(--fg);font-weight:500}
-  .tt td:first-child::before{content:none}
+  body[data-design=classic] .tt table{min-width:0}
+  body[data-design=classic] .tt thead{display:none}
+  body[data-design=classic] .tt tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  body[data-design=classic] .tt td{display:flow-root;border:0;padding:3px 0 3px 6.5em}
+  body[data-design=classic] .tt td::before{content:attr(data-l);float:left;width:6em;margin-left:-6.5em;color:var(--muted);font-size:.8rem}
+  body[data-design=classic] .tt td:first-child{padding-left:0;color:var(--fg);font-weight:500}
+  body[data-design=classic] .tt td:first-child::before{content:none}
 }
-.note{color:var(--muted);font-size:.85rem}
+body[data-design=classic] .note{color:var(--muted);font-size:.85rem}
 
 /* resources */
-dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 16px;font-size:.9rem}
-dt{color:var(--muted)} dd{margin:0}
-@media (max-width:520px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
-</style>
+body[data-design=classic] dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 16px;font-size:.9rem}
+body[data-design=classic] dt{color:var(--muted)} body[data-design=classic] dd{margin:0}
+@media (max-width:520px){body[data-design=classic] dl{grid-template-columns:1fr;gap:2px}body[data-design=classic] dd{margin-bottom:10px}}
 
-<div class="wrap">
+body[data-design=classic] .hrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+/* ---- Views design ---- */
+
+/* One accent (orange) for "now": today, the selected item, the primary action. Status uses green/red only. */
+body[data-design=views]{--bg:#f4f4f2;--card:#fff;--ink:#141414;--muted:#6b6b67;--faint:#9a9a95;--line:#e3e3df;--track:#e8e8e4;--pt:#e04600;--good:#1f7a4d;--bad:#c0392b;
+  --font:"Geist","Geist Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;--ease-out:cubic-bezier(0.23,1,0.32,1)}
+@media (prefers-color-scheme:dark){body[data-design=views]{--bg:#121212;--card:#1b1b1a;--ink:#ededea;--muted:#9b9b96;--faint:#74746e;--line:#2a2a28;--track:#2c2c2a;--pt:#ff6a26;--good:#5cc391;--bad:#ef7b6e;color-scheme:dark}}
+
+body[data-design=views] *{box-sizing:border-box;min-width:0}
+body[data-design=views]{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body[data-design=views]{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);font-variant-numeric:tabular-nums;overflow-x:clip}
+body[data-design=views] h1,body[data-design=views] h2,body[data-design=views] h3{margin:0;line-height:1.15;text-wrap:balance}
+body[data-design=views] h2{font-size:1rem;font-weight:600}
+body[data-design=views] p{margin:0;text-wrap:pretty}
+body[data-design=views] a{color:var(--pt);text-decoration:none}
+@media (hover:hover) and (pointer:fine){body[data-design=views] a:hover{text-decoration:underline}}
+body[data-design=views] .muted{color:var(--muted)}
+body[data-design=views] .note{color:var(--muted);font-size:.85rem}
+body[data-design=views] .status{font-size:.82rem;color:var(--muted);white-space:nowrap;font-style:normal}
+body[data-design=views] .status.good{color:var(--good)}body[data-design=views] .status.bad{color:var(--bad)}
+body[data-design=views] .late{color:var(--bad)}
+body[data-design=views] .hard{color:var(--faint);font-size:.78rem}
+body[data-design=views] input[type=checkbox]{accent-color:var(--ink);width:18px;height:18px;margin:0;flex:none}
+body[data-design=views] button{font:inherit;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body[data-design=views] :focus-visible{outline:2px solid var(--pt);outline-offset:2px}
+body[data-design=views] label{touch-action:manipulation}
+body[data-design=views] .primary,body[data-design=views] .ghost{min-height:44px;padding:0 18px;border-radius:10px;cursor:pointer;font-weight:500}
+body[data-design=views] .primary{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+body[data-design=views] .ghost{background:var(--card);border:1px solid var(--line)}
+body[data-design=views] .ghost:disabled{color:var(--faint);cursor:default}
+/* Motion: press feedback on buttons only; tabs, ticks and day cells change instantly (used too often to animate). */
+body[data-design=views] .primary,body[data-design=views] .ghost{transition:transform 120ms var(--ease-out)}
+body[data-design=views] .primary:active,body[data-design=views] .ghost:not(:disabled):active{transform:scale(0.97)}
+
+body[data-design=views] .wrap{max-width:1100px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body[data-design=views] .top{display:flex;flex-direction:column;gap:6px;margin-bottom:32px}
+body[data-design=views] .top h1{font-size:clamp(26px,4vw,34px);font-weight:600;letter-spacing:-.02em}
+body[data-design=views] .top .meta{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+body[data-design=views] .tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 24px;padding:8px 16px;background:color-mix(in oklab,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body[data-design=views] .tabs::-webkit-scrollbar{display:none}
+/* Phones: the last tabs sit past the edge, so fade the edge to show the strip scrolls */
+@media (max-width:480px){body[data-design=views] .tabs{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}body[data-design=views] .tabs [role=tab]{padding:0 12px}body[data-design=views] .tabs.end{-webkit-mask-image:none;mask-image:none}}
+body[data-design=views] .tabs [role=tab]{all:unset;flex:none;padding:0 14px;min-height:40px;display:flex;align-items:center;border-radius:999px;color:var(--muted);font-size:.92rem;font-weight:500;cursor:pointer}
+body[data-design=views] .tabs [role=tab][aria-selected=true]{background:var(--ink);color:var(--bg)}
+body[data-design=views] .tabs [role=tab]:focus-visible{outline:2px solid var(--pt);outline-offset:1px}
+@media (hover:hover) and (pointer:fine){body[data-design=views] .tabs [role=tab][aria-selected=false]:hover{color:var(--ink)}}
+body[data-design=views] .view{display:flex;flex-direction:column;gap:32px}
+body[data-design=views] .headline{font-size:clamp(26px,4.5vw,40px);font-weight:600;letter-spacing:-.02em;max-width:24ch}
+body[data-design=views] .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:560px){body[data-design=views] .figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body[data-design=views] .figs div{display:flex;flex-direction:column}body[data-design=views] .figs b{font-size:1.4rem;font-weight:600;line-height:1.15}body[data-design=views] .figs small{font-size:.6em;color:var(--muted);font-weight:500}body[data-design=views] .figs span{font-size:.8rem;color:var(--muted)}
+
+/* Today */
+body[data-design=views] .v-today .hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:32px;background:var(--card);border-radius:16px;padding:28px}
+@media (max-width:720px){body[data-design=views] .v-today .hero{grid-template-columns:1fr;padding:20px;gap:20px}}
+body[data-design=views] .v-today .big{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+body[data-design=views] .v-today .big b{font-size:clamp(56px,10vw,96px);font-weight:700;line-height:.95;letter-spacing:-.03em}
+body[data-design=views] .v-today .big small{font-size:.35em;font-weight:500;color:var(--muted)}
+body[data-design=views] .v-today .big span{color:var(--muted)}
+body[data-design=views] .v-today .big .primary{margin-top:14px}
+body[data-design=views] .v-today .list{display:flex;flex-direction:column;gap:22px}
+body[data-design=views] .v-today .gname{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-weight:600;font-size:.9rem;margin-bottom:4px}
+body[data-design=views] .v-today .task{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+body[data-design=views] .v-today .task span{flex:1}
+body[data-design=views] .v-today .task em{font-style:normal;font-size:.82rem;color:var(--muted);white-space:nowrap}
+body[data-design=views] .v-today .task:has(:checked) span,body[data-design=views] .v-today li:has(:checked) label span{color:var(--faint);text-decoration:line-through}
+body[data-design=views] .v-today .more{font-size:.82rem;color:var(--muted);padding-top:6px}
+body[data-design=views] .v-today h2{margin-bottom:6px}
+body[data-design=views] .v-today .srow{border-top:1px solid var(--line)}
+body[data-design=views] .v-today .srow summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(60px,1fr) auto 64px;gap:14px;align-items:center;min-height:52px;cursor:pointer;list-style:none}
+body[data-design=views] .v-today .srow summary::-webkit-details-marker{display:none}
+body[data-design=views] .v-today .srow .n{font-weight:500}
+body[data-design=views] .v-today .srow .f{text-align:right;font-size:.88rem;color:var(--muted)}
+body[data-design=views] .bar{height:4px;background:var(--track);border-radius:2px;position:relative;overflow:hidden}body[data-design=views] .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:2px;transform-origin:left center}
+@media (max-width:560px){body[data-design=views] .v-today .srow summary{grid-template-columns:minmax(0,1fr) auto;padding:10px 0;gap:8px 14px}body[data-design=views] .v-today .srow .bar{grid-column:1/-1;order:3}body[data-design=views] .v-today .srow .f{display:none}}
+body[data-design=views] .v-today .srow .figs{padding:6px 0 14px}
+body[data-design=views] .v-today .srow .note{margin-bottom:8px}
+body[data-design=views] .v-today .srow ul{list-style:none;margin:0 0 16px;padding:0 12px 0 0;max-height:360px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+body[data-design=views] .v-today .srow li label{display:flex;gap:12px;align-items:center;padding:10px 0;font-size:.9rem;cursor:pointer}
+body[data-design=views] .v-today .srow li span{flex:1}body[data-design=views] .v-today .srow li em{font-style:normal;color:var(--faint);font-size:.8rem;white-space:nowrap}
+body[data-design=views] .v-today .srow li.next span{font-weight:500}body[data-design=views] .v-today .srow li.next em{color:var(--pt)}
+
+/* Focus dialog */
+body[data-design=views] #focus{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;padding:0;background:transparent;color:var(--ink)}
+body[data-design=views] #focus::backdrop{background:color-mix(in oklab,var(--bg) 80%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* Focus mode opens like a modal: centred, from 97% and transparent. Closing is faster than opening. */
+body[data-design=views] #focus{transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out),overlay 160ms allow-discrete,display 160ms allow-discrete}
+body[data-design=views] #focus[open]{transition-duration:240ms}
+body[data-design=views] #focus:not([open]){opacity:0;transform:scale(0.97)}
+body[data-design=views] #focus::backdrop{transition:opacity 160ms var(--ease-out),overlay 160ms allow-discrete,display 160ms allow-discrete}
+body[data-design=views] #focus:not([open])::backdrop{opacity:0}
+@starting-style{body[data-design=views] #focus[open]{opacity:0;transform:scale(0.97)}body[data-design=views] #focus[open]::backdrop{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  body[data-design=views] .primary:active,body[data-design=views] .ghost:not(:disabled):active{transform:none;opacity:.7}
+  body[data-design=views] #focus:not([open]){transform:none}
+  @starting-style{body[data-design=views] #focus[open]{transform:none}}
+}
+body[data-design=views] .v-focus{display:flex;flex-direction:column;gap:18px}
+body[data-design=views] .v-focus .fhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+body[data-design=views] .v-focus .tally{color:var(--muted);font-size:.9rem}body[data-design=views] .v-focus .tally b{color:var(--ink);font-weight:600}
+body[data-design=views] .v-focus .card{background:var(--card);border-radius:20px;padding:clamp(24px,6vw,40px);display:flex;flex-direction:column;gap:12px;min-height:280px;justify-content:center;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+body[data-design=views] .v-focus .subj{font-size:.85rem;color:var(--pt);font-weight:600}
+body[data-design=views] .v-focus h2{font-size:clamp(26px,6vw,40px);font-weight:600;letter-spacing:-.02em}
+body[data-design=views] .v-focus .why{color:var(--muted)}
+body[data-design=views] .v-focus .acts{display:flex;gap:10px;margin-top:10px}
+body[data-design=views] .v-focus .acts .primary{flex:1;min-height:52px}body[data-design=views] .v-focus .acts .ghost{min-height:52px}
+body[data-design=views] .v-focus .next{background:var(--card);border-radius:16px;padding:6px 18px}
+body[data-design=views] .v-focus .next h3{font-size:.78rem;color:var(--muted);font-weight:500;padding:10px 0 4px}
+body[data-design=views] .v-focus .nrow{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+body[data-design=views] .v-focus .nrow .s{color:var(--muted);font-size:.78rem}body[data-design=views] .v-focus .nrow em{font-style:normal;color:var(--faint);font-size:.8rem}
+
+/* Board */
+body[data-design=views] .v-board .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:900px){body[data-design=views] .v-board .board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){body[data-design=views] .v-board .board{grid-template-columns:1fr}}
+body[data-design=views] .v-board .kcol{background:color-mix(in oklab,var(--card) 50%,var(--bg));border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+@media (min-width:561px){body[data-design=views] .v-board .kcol{max-height:70vh;overflow:auto;overscroll-behavior:contain}}
+body[data-design=views] .v-board .showall{min-height:40px;font-size:.85rem}
+body[data-design=views] .v-board .kcol h2{display:flex;justify-content:space-between;font-size:.88rem;padding:4px 6px}body[data-design=views] .v-board .kcol h2 span{color:var(--muted);font-weight:500}
+body[data-design=views] .v-board .kc{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:10px;padding:12px;font-size:.88rem;line-height:1.3;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+body[data-design=views] .v-board .kc input{margin-top:1px}body[data-design=views] .v-board .kc span{flex:1}body[data-design=views] .v-board .kc small{display:block;font-size:.72rem;color:var(--muted);margin-bottom:2px}body[data-design=views] .v-board .kc em{font-style:normal;font-size:.75rem;color:var(--faint);white-space:nowrap}
+body[data-design=views] .v-board .kc.over small{color:var(--bad)}
+body[data-design=views] .v-board .kc:has(:checked) span{color:var(--faint);text-decoration:line-through}
+body[data-design=views] .v-board .empty{font-size:.82rem;color:var(--faint);padding:4px 6px}
+body[data-design=views] .v-board .later{font-size:.85rem;color:var(--muted)}
+
+/* Week */
+body[data-design=views] .v-week{gap:16px}
+body[data-design=views] .v-week .whead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+body[data-design=views] .v-week .whead h2{font-size:clamp(22px,3.5vw,30px);letter-spacing:-.02em}
+body[data-design=views] .v-week .nav{display:flex;gap:6px}body[data-design=views] .v-week .nav .ghost{padding:0 14px;min-width:44px}
+body[data-design=views] .v-week .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@media (max-width:900px){body[data-design=views] .v-week .week{grid-template-columns:1fr}}
+body[data-design=views] .v-week .day{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:220px}
+@media (max-width:900px){body[data-design=views] .v-week .day{min-height:0}}
+body[data-design=views] .v-week .day.today{box-shadow:inset 0 0 0 2px var(--pt)}
+body[data-design=views] .v-week .day.past .dh,body[data-design=views] .v-week .day.past .slots{opacity:.6}
+body[data-design=views] .v-week .dh{display:flex;gap:6px;align-items:baseline}body[data-design=views] .v-week .dh b{font-weight:600}body[data-design=views] .v-week .dh span{color:var(--muted)}body[data-design=views] .v-week .dh em{margin-left:auto;font-style:normal;font-size:.75rem;color:var(--muted)}
+body[data-design=views] .v-week .day.today .dh b{color:var(--pt)}
+body[data-design=views] .v-week .slots{font-size:.72rem;color:var(--faint);line-height:1.35}
+body[data-design=views] .v-week .it{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:.85rem;line-height:1.3;cursor:pointer}
+body[data-design=views] .v-week .it input{margin-top:1px}body[data-design=views] .v-week .it small{display:block;font-size:.7rem;color:var(--muted)}body[data-design=views] .v-week .it.over small{color:var(--bad)}
+body[data-design=views] .v-week .it:has(:checked) span{color:var(--faint);text-decoration:line-through}
+body[data-design=views] .v-week .none{font-size:.82rem;color:var(--faint)}
+
+/* Timeline */
+body[data-design=views] .v-timeline{gap:24px}
+body[data-design=views] .v-timeline .chart{background:var(--card);border-radius:16px;padding:20px;overflow-x:auto;overscroll-behavior-x:contain}
+body[data-design=views] .v-timeline .inner{min-width:560px}
+body[data-design=views] .v-timeline .axis,body[data-design=views] .v-timeline .lanes{margin-left:190px;position:relative}
+body[data-design=views] .v-timeline .axis{height:22px;font-size:.78rem;color:var(--muted)}body[data-design=views] .v-timeline .axis span{position:absolute}
+body[data-design=views] .v-timeline .lanes{display:flex;flex-direction:column;padding-bottom:22px}
+body[data-design=views] .v-timeline .vline{position:absolute;top:0;bottom:22px;width:0;border-left:1px dashed var(--muted);z-index:1;pointer-events:none}
+body[data-design=views] .v-timeline .vline.today{border-left:2px solid var(--pt)}
+body[data-design=views] .v-timeline .vline span{position:absolute;top:100%;translate:-50% 4px;font-size:.72rem;color:var(--pt);font-weight:600;white-space:nowrap}
+body[data-design=views] .v-timeline .lane{all:unset;box-sizing:border-box;display:block;position:relative;padding:12px 0;min-height:58px;border-top:1px solid var(--line);cursor:pointer}
+body[data-design=views] .v-timeline .lane:focus-visible{outline:2px solid var(--pt);outline-offset:-2px;border-radius:6px}
+body[data-design=views] .v-timeline .lname{position:absolute;right:calc(100% + 16px);width:174px;top:10px;font-size:.88rem;font-weight:500;display:flex;flex-direction:column;line-height:1.25}
+body[data-design=views] .v-timeline .lane.on .lname{color:var(--pt)}
+body[data-design=views] .v-timeline .track{display:block;position:relative;height:22px}
+body[data-design=views] .v-timeline .plan{position:absolute;top:5px;height:12px;background:var(--track);border-radius:6px;overflow:hidden}
+body[data-design=views] .v-timeline .fill{display:block;height:100%;background:var(--ink);transform-origin:left center}
+body[data-design=views] .v-timeline .lane.on .plan{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--pt)}
+body[data-design=views] .v-timeline .eta{position:absolute;top:3px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--good)}body[data-design=views] .v-timeline .eta.late{background:var(--bad)}
+body[data-design=views] .v-timeline .legend{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:6px}
+body[data-design=views] .v-timeline .k{display:inline-block;width:12px;height:12px}body[data-design=views] .v-timeline .k.today{border-left:2px solid var(--pt);width:2px}body[data-design=views] .v-timeline .k.tgt{border-left:1px dashed var(--muted);width:1px}body[data-design=views] .v-timeline .k.eta{width:4px;border-radius:2px;background:var(--good)}
+body[data-design=views] .v-timeline .detail{display:flex;flex-direction:column;gap:14px;background:var(--card);border-radius:16px;padding:24px}
+@media (max-width:640px){body[data-design=views] .v-timeline .inner{min-width:0}body[data-design=views] .v-timeline .axis,body[data-design=views] .v-timeline .lanes{margin-left:0}body[data-design=views] .v-timeline .lname{position:relative;z-index:2;right:auto;top:auto;width:max-content;max-width:100%;flex-direction:row;flex-wrap:wrap;gap:0 8px;margin-bottom:6px;padding-right:6px;background:var(--card)}}
+
+/* Streak */
+body[data-design=views] .v-streak{gap:24px}
+body[data-design=views] .v-streak .shead{display:flex;flex-direction:column;gap:14px}
+body[data-design=views] .v-streak .headline{font-size:clamp(36px,7vw,60px);font-weight:700;letter-spacing:-.03em}
+body[data-design=views] .v-streak .kpis{display:flex;gap:32px;flex-wrap:wrap}body[data-design=views] .v-streak .kpis div{display:flex;flex-direction:column}body[data-design=views] .v-streak .kpis b{font-size:1.4rem;font-weight:600}body[data-design=views] .v-streak .kpis span{font-size:.8rem;color:var(--muted)}
+body[data-design=views] .v-streak .heat{background:var(--card);border-radius:16px;padding:20px;overflow-x:auto;overscroll-behavior-x:contain}
+body[data-design=views] .v-streak .grid{display:flex;gap:5px;width:max-content}
+body[data-design=views] .v-streak .col,body[data-design=views] .v-streak .wd{display:grid;grid-template-rows:18px repeat(7,26px);gap:5px}
+body[data-design=views] .v-streak .wd span{font-size:.7rem;color:var(--muted);line-height:26px;padding-right:6px}
+body[data-design=views] .v-streak .mo{font-size:.72rem;color:var(--muted);white-space:nowrap;width:26px}
+body[data-design=views] .v-streak .cell{all:unset;display:inline-block;width:26px;height:26px;border-radius:6px;background:var(--track);cursor:pointer;box-sizing:border-box}
+body[data-design=views] .v-streak .cell.lf{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+body[data-design=views] .v-streak .cell.l1{background:color-mix(in oklab,var(--pt) 25%,var(--track))}body[data-design=views] .v-streak .cell.l2{background:color-mix(in oklab,var(--pt) 50%,var(--track))}body[data-design=views] .v-streak .cell.l3{background:color-mix(in oklab,var(--pt) 75%,var(--track))}body[data-design=views] .v-streak .cell.l4{background:var(--pt)}
+body[data-design=views] .v-streak .cell.t{outline:2px solid var(--ink);outline-offset:1px}body[data-design=views] .v-streak .cell.tg{outline:2px dashed var(--ink);outline-offset:1px}
+body[data-design=views] .v-streak .cell.sel{box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 4px var(--ink)}
+body[data-design=views] .v-streak .cell:focus-visible{outline:2px solid var(--pt);outline-offset:2px}
+body[data-design=views] .v-streak .legend{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);margin-top:14px;flex-wrap:wrap}body[data-design=views] .v-streak .legend .cell{width:12px;height:12px;border-radius:3px;cursor:default}
+body[data-design=views] .v-streak .dayl h2{margin-bottom:8px}
+body[data-design=views] .v-streak .r{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:.9rem;cursor:pointer}body[data-design=views] .v-streak .r span{flex:1}body[data-design=views] .v-streak .r em{font-style:normal;color:var(--faint);font-size:.8rem;white-space:nowrap}
+
+/* Plan */
+body[data-design=views] .v-plan h2{margin-bottom:10px}
+body[data-design=views] .tt table{width:100%;border-collapse:collapse;font-size:.88rem}
+body[data-design=views] .tt th{text-align:left;font-weight:500;color:var(--muted);font-size:.8rem;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+body[data-design=views] .tt td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body[data-design=views] .tt td:first-child{color:var(--muted);white-space:nowrap}
+body[data-design=views] td.off{color:var(--faint)}
+body[data-design=views] .tt+.note{margin-top:10px}
+@media (max-width:600px){
+  body[data-design=views] .tt thead{display:none}
+  body[data-design=views] .tt tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  body[data-design=views] .tt td{display:flow-root;border:0;padding:3px 0 3px 6.5em}
+  body[data-design=views] .tt td::before{content:attr(data-l);float:left;width:6em;margin-left:-6.5em;color:var(--muted);font-size:.8rem}
+  body[data-design=views] .tt td:first-child{padding-left:0;color:var(--ink);font-weight:500}
+  body[data-design=views] .tt td:first-child::before{content:none}
+}
+body[data-design=views] dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px 16px;font-size:.9rem}
+body[data-design=views] dt{color:var(--muted)}body[data-design=views] dd{margin:0}
+@media (max-width:560px){body[data-design=views] dl{grid-template-columns:1fr;gap:2px}body[data-design=views] dd{margin-bottom:12px}}
+body[data-design=views] .sync .row2{display:flex;flex-wrap:wrap;gap:8px}
+body[data-design=views] .sync input{flex:1 1 220px;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+body[data-design=views] .sync .note{margin-top:8px}
+
+body[data-design=views] .top .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+</style>
+<body data-design="classic">
+<div class="wrap" id="classic">
   <header>
-    <span class="muted small" id="dateline"></span>
+    <div class="hrow"><span class="muted small" id="dateline"></span><button class="setbtn" data-settings>Settings</button></div>
     <h1>Placement Prep Plan</h1>
     <p>Tick off what you finish. Each subject shows the hours a day you need to finish on time and when you'll finish at your current pace.</p>
-    <span class="muted small" id="savestate">Loading your progress…</span>
+    <span class="muted small" id="savestate" data-savestate>Loading your progress…</span>
     <details class="sync">
       <summary>Move ticks to your other copy</summary>
       <div class="row2">
-        <button type="button" id="copyCode">Copy progress code</button>
-        <input id="codeIn" type="text" aria-label="Progress code from your other copy" placeholder="Paste a code from your other copy" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
-        <button type="button" id="loadCode">Add ticks</button>
+        <button type="button" data-copycode>Copy progress code</button>
+        <input type="text" aria-label="Progress code from your other copy" placeholder="Paste a code from your other copy" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button type="button" data-loadcode>Add ticks</button>
       </div>
-      <p class="note" id="syncMsg">Copy the code in one copy, paste it in the other. Ticks are added, never removed.</p>
+      <p class="note" data-syncmsg>Copy the code in one copy, paste it in the other. Ticks are added, never removed.</p>
     </details>
   </header>
 
@@ -182,6 +472,45 @@ dt{color:var(--muted)} dd{margin:0}
     </dl>
   </section>
 </div>
+
+<div class="wrap" id="views">
+  <header class="top">
+    <div class="hrow"><h1>Placement Prep Plan</h1><button class="setbtn" data-settings>Settings</button></div>
+    <div class="meta"><span id="vdateline"></span><span data-savestate>Loading your progress…</span></div>
+  </header>
+  <main id="view" class="view"></main>
+</div>
+<dialog id="focus" aria-label="Focus mode"></dialog>
+<dialog id="design" aria-labelledby="design-title">
+  <form method="dialog" class="dz">
+    <div class="dz-head">
+      <h2 id="design-title">Pick a design</h2>
+      <p class="dz-sub" id="design-sub">Both show the same plan and the same ticks. You can switch any time from Settings.</p>
+    </div>
+    <div class="dz-opts" role="radiogroup" aria-labelledby="design-title">
+      <label class="dz-opt">
+        <input type="radio" name="design" value="classic">
+        <span class="dz-pic dz-classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <b>Classic</b>
+        <span class="dz-desc">One quiet page: today, every subject with its numbers, the timetable.</span>
+      </label>
+      <label class="dz-opt">
+        <input type="radio" name="design" value="views">
+        <span class="dz-pic dz-views" aria-hidden="true"><em></em><i></i><i></i><i></i><i></i></span>
+        <b>Views</b>
+        <span class="dz-desc">One view you pick below: Today, Board, Week, Timeline, Streak or Plan.</span>
+      </label>
+    </div>
+    <fieldset class="dz-start">
+      <legend>Show</legend>
+      <div class="dz-seg"><label><input type="radio" name="start" value="today"><span>Today</span></label><label><input type="radio" name="start" value="board"><span>Board</span></label><label><input type="radio" name="start" value="week"><span>Week</span></label><label><input type="radio" name="start" value="timeline"><span>Timeline</span></label><label><input type="radio" name="start" value="streak"><span>Streak</span></label><label><input type="radio" name="start" value="plan"><span>Plan</span></label></div>
+    </fieldset>
+    <div class="dz-acts">
+      <button value="cancel" class="dz-btn" id="design-cancel">Cancel</button>
+      <button value="ok" class="dz-btn dz-ok" id="design-ok">Use this design</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 const SPRINT=["Setup & First Program","If-Else, Loops, Conditionals","Functions, Arrays & Linked List Intro","Time & Space Complexity","Hashmaps & Sets","Two Pointers – Introduction","Two Pointers – Interview Questions","Two Pointers – Hard + Revision","Sliding Window – Fixed Size","Sliding Window – Variable Size","Sliding Window – Revision","Sliding Window – FAANG Level","Prefix Sum – Introduction","Prefix Sum – Advanced","Kadane's Algorithm","Kadane – Variants","Linked List – Basics & Slow/Fast","Linked List – Important Questions","Linked List – Cycle Detection","Linked List – Reversal Family","Merge Intervals – Introduction","Merge Intervals – Interview Questions","Stack – Fundamentals","Stack – Monotonic Stack","Binary Search – Fundamentals","Binary Search – Rotated Arrays","Binary Search on Answer","Binary Search – 2D & Hard","Heap – Introduction","Heap – Top K Pattern","Heap – Greedy Combination","Heap – Hard Problems","Recursion – Foundations","Recursion & Backtracking","Backtracking – Core Problems","Backtracking – Hard","Trees – Traversals","Trees – The Universal Pattern","Trees – LCA & BST Intro","Trees – BST Problems","Trees – Validation & Construction","Graphs – Representation & DFS/BFS","Graphs – Grid Problems","Graphs – Topological Sort & Bipartite","Graphs – Shortest Path Basics","Graphs – Dijkstra & Bellman-Ford","Graphs – MST & Word Ladder","DP – Introduction","DP – House Robber & Knapsack","DP – Subset Sum Family","DP – LIS & LCS","DP – Grid & Strings","DP – Hard & Full Revision","Bit Manipulation & Greedy","Mock 1 – Arrays, Strings & Hashing","Mock 2 – Linked List, Stack & Design","Mock 3 – Trees & Graphs","Mock 4 – DP, Greedy & Bit","Resume, Projects & AI Portfolio","Final Mock & Placement Strategy"];
@@ -265,9 +594,235 @@ function calc(t){
   return {total,doneH,rem,start,dl,expected,need,pace,projected,eta,status,notStarted,todo,past,late:rem>0&&eta>dl};
 }
 
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+// ---- views: Today (with Focus), Board, Week, Timeline, Streak, Plan ----
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const short=t=>t.name.split(":")[0].split("(")[0].trim();
+const VIEWS=[["today","Today"],["board","Board"],["week","Week"],["timeline","Timeline"],["streak","Streak"],["plan","Plan"]];
+const viewEl=document.getElementById("view"), focusEl=document.getElementById("focus");
+let view="today";
+let C=[], showAll=new Set(), openSubj=new Set(), selLane="dsa", weekOff=0, selDay=ymd(today), skip=0;
+const cb=i=>`<input type="checkbox" data-id="${i.id}" ${state.done[i.id]?"checked":""} aria-label="${esc(i.label)}">`;
+const todayHours=c=>c.todo.length?Math.max(Math.min(c.todo.reduce((s,i)=>s+i.h,0),c.todo[0].date?Math.max(c.need,c.todo[0].h):c.need),0.5):0;
+const meta=i=>state.done[i.id]?fmt(D(state.done[i.id])):i.date?fmt(D(i.date)):h1(i.h)+" h";
+const isOver=i=>i.date&&!state.done[i.id]&&D(i.date)<today;
+const allItems=()=>TRACKS.flatMap(t=>t.items.map(i=>({t,i})));
+const PLAN_START=new Date(Math.min(...TRACKS.map(t=>D(t.start)))), PLAN_END=new Date(Math.max(...TRACKS.map(t=>D(t.deadline))));
+
+// Today: the hours and tasks for today, then every subject with its numbers and full list.
+function vToday(){
+  const rows=C.filter(([,c])=>c.todo.length), total=rows.reduce((s,[,c])=>s+todayHours(c),0);
+  return `
+  <section class="hero">
+    <div class="big"><b>${h1(total)}<small> h</small></b><span>${rows.length?`to do today, across ${rows.length} subject${rows.length===1?"":"s"}`:"Nothing due today"}</span>
+      ${rows.length?`<button class="primary" data-focus>Focus mode</button>`:""}</div>
+    <div class="list">${rows.map(([t,c])=>`
+      <div class="grp"><div class="gname"><span>${esc(t.name)}</span><span class="status ${c.status[1]}">${c.status[0]}</span></div>
+      ${c.todo.slice(0,4).map(i=>`<label class="task">${cb(i)}<span>${esc(i.label)}</span><em>${isOver(i)?"overdue · ":""}${h1(i.h)} h</em></label>`).join("")}
+      ${c.todo.length>4?`<p class="more">+${c.todo.length-4} more in ${esc(short(t))}</p>`:""}</div>`).join("")||`<p class="muted">Everything due is ticked. Start on tomorrow from a subject below, or rest.</p>`}
+    </div>
+  </section>
+  <section><h2>All subjects</h2>${C.map(([t,c])=>{const nextId=c.todo[0]?.id,doneN=t.items.filter(i=>state.done[i.id]).length;return `
+    <details class="srow" data-t="${t.id}" ${openSubj.has(t.id)?"open":""}>
+      <summary><span class="n">${esc(t.name)}</span><span class="bar" aria-hidden="true"><i style="width:${c.doneH/c.total*100}%"></i></span><span class="status ${c.status[1]}">${c.status[0]}</span><span class="f">${c.rem?fmt(c.eta):"Done"}</span></summary>
+      <div class="figs">
+        <div><b>${h1(c.doneH)}<small>/${h1(c.total)} h</small></b><span>done · ${doneN} of ${t.items.length} tasks</span></div>
+        <div><b class="${c.past?"late":""}">${c.rem===0?"–":c.past?"Past deadline":h1(c.need)+" h"}</b><span>needed per day</span></div>
+        <div><b class="${c.late?"late":""}">${fmt(c.eta)}</b><span>${c.rem===0?"finished":c.projected?"finish at planned pace":"finish at your pace"}</span></div>
+        <div><b>${fmt(c.dl)}</b><span>deadline</span></div>
+      </div>
+      ${t.note?`<p class="note">${esc(t.note)}</p>`:""}
+      <ul>${t.items.map(i=>`<li class="${i.id===nextId?"next":""}"><label>${cb(i)}<span>${esc(i.label)}${i.hard?' <small class="hard">hard</small>':""}</span><em>${meta(i)}</em></label></li>`).join("")}</ul>
+    </details>`;}).join("")}
+  </section>`;
+}
+
+// Focus: one task at a time, in a dialog over Today.
+function focusQueue(){
+  const q=[]; for(const [t,c] of C) for(const i of c.todo) q.push({t,c,i,over:isOver(i)});
+  return q.sort((a,b)=>(b.over-a.over)||((a.i.date||"9")<(b.i.date||"9")?-1:1));
+}
+function drawFocus(){
+  const q=focusQueue(), doneToday=allItems().filter(x=>state.done[x.i.id]===ymd(today)).length;
+  const k=q.length?skip%q.length:0, cur=q[k], rest=q.slice(k+1).concat(q.slice(0,k)).slice(0,3);
+  const why=x=>x.over?`Overdue since ${fmt(D(x.i.date))}. ${short(x.t)} is ${x.c.status[0].toLowerCase()}.`:x.i.date?"Planned for today.":`Keeps ${short(x.t)} on pace: it needs ${h1(x.c.need)} h a day.`;
+  focusEl.innerHTML=`<div class="v-focus">
+    <div class="fhead"><span class="tally"><b>${doneToday}</b> done today · <b>${q.length}</b> to go</span><button class="ghost" data-close aria-label="Close focus mode">Close</button></div>
+    ${cur?`<div class="card"><span class="subj">${esc(cur.t.name)}</span><h2>${esc(cur.i.label)}</h2><p class="why">${why(cur)}</p>
+      <div class="acts"><button class="primary" data-done="${cur.i.id}">Done · ${h1(cur.i.h)} h</button>${q.length>1?`<button class="ghost" data-skip>Later</button>`:""}</div></div>`
+      :`<div class="card"><h2>Nothing left for today.</h2><p class="why">Everything due is ticked.</p></div>`}
+    ${rest.length?`<div class="next"><h3>Up next</h3>${rest.map(x=>`<div class="nrow"><span class="s">${esc(short(x.t))}</span><span>${esc(x.i.label)}</span><em>${h1(x.i.h)} h</em></div>`).join("")}</div>`:""}
+  </div>`;
+}
+
+// Board: tasks by urgency.
+function vBoard(){
+  const wk=addD(today,7), cols={over:[],today:[],week:[],done:[]}, later={};
+  for(const [t,c] of C){
+    const todo=new Set(c.todo.map(i=>i.id)); let extra=0;
+    for(const i of t.items){
+      if(state.done[i.id]){ if(D(state.done[i.id])>addD(today,-7)) cols.done.push([t,i]); continue; }
+      if(isOver(i)) cols.over.push([t,i]);
+      else if(todo.has(i.id)) cols.today.push([t,i]);
+      else if(i.date?D(i.date)<=wk:(!c.notStarted&&extra++<2)) cols.week.push([t,i]);
+      else later[short(t)]=(later[short(t)]||0)+1;
+    }
+  }
+  const card=([t,i],k)=>`<label class="kc ${k}">${cb(i)}<span><small>${esc(short(t))}${i.date?" · "+fmt(D(i.date)):""}</small>${esc(i.label)}</span><em>${h1(i.h)} h</em></label>`;
+  const col=(k,title,list)=>{const cut=matchMedia("(max-width:560px)").matches&&!showAll.has(k)?6:Infinity;return `<section class="kcol"><h2>${title}<span>${list.length}</span></h2>${list.slice(0,cut).map(x=>card(x,k)).join("")||`<p class="empty">Clear</p>`}${list.length>cut?`<button class="ghost showall" data-showall="${k}">Show all ${list.length}</button>`:""}</section>`;};
+  const L=Object.entries(later);
+  return `<div class="board">${col("over","Overdue",cols.over)}${col("today","Today",cols.today)}${col("week","Next 7 days",cols.week)}${col("done","Done this week",cols.done)}</div>
+  ${L.length?`<p class="later">Later: ${L.map(([n,k])=>`${esc(n)} ${k}`).join(" · ")}</p>`:""}`;
+}
+
+// Week: Monday to Sunday, dated tasks on their day, the rest spread at the pace each subject needs.
+const SLOTS={wk:"DSA 10–1:30 · Spring Boot 3–6, 11:30–1 · Aptitude 7:30–9:30",sat:"DSA · Spring Boot · Aptitude 7:30–9 · Stock live 9–11",sun:"DSA + catch-up · Stock lecture 3–5 · Aptitude test 5–6"};
+function planWeek(days){
+  const plan=Object.fromEntries(days.map(d=>[ymd(d),[]]));
+  for(const [t,c] of C){
+    for(const i of t.items){
+      if(i.date&&plan[i.date]) plan[i.date].push([t,i]);
+      else if(!i.date&&state.done[i.id]&&plan[state.done[i.id]]) plan[state.done[i.id]].push([t,i]);
+    }
+    const queue=t.items.filter(i=>!i.date&&!state.done[i.id]); let cum=0,budget=0;
+    for(const d of days){ if(d<today||d<c.start) continue; budget+=c.past?t.budget:(c.need||t.budget);
+      while(queue.length&&cum+queue[0].h/2<=budget){const i=queue.shift();cum+=i.h;plan[ymd(d)].push([t,i]);} }
+  }
+  return plan;
+}
+function vWeek(){
+  const mon=addD(today,-((today.getDay()+6)%7)+weekOff*7), days=[0,1,2,3,4,5,6].map(k=>addD(mon,k)), plan=planWeek(days);
+  return `<div class="whead"><h2>Week of ${fmt(mon)}</h2><div class="nav"><button class="ghost" data-week="-1" aria-label="Previous week">←</button><button class="ghost" data-week="0" ${weekOff?"":"disabled"}>This week</button><button class="ghost" data-week="1" aria-label="Next week">→</button></div></div>
+  <div class="week">${days.map(d=>{const k=ymd(d),items=plan[k],wd=d.getDay(),h=items.filter(([,i])=>!state.done[i.id]).reduce((s,[,i])=>s+i.h,0);
+    return `<article class="day ${k===ymd(today)?"today":""} ${d<today?"past":""}">
+      <div class="dh"><b>${d.toLocaleDateString("en-IN",{weekday:"short"})}</b><span>${d.getDate()}</span>${h?`<em>${h1(h)} h left</em>`:""}</div>
+      <p class="slots">${wd===0?SLOTS.sun:wd===6?SLOTS.sat:SLOTS.wk}</p>
+      ${items.map(([t,i])=>`<label class="it ${isOver(i)?"over":""}">${cb(i)}<span><small>${esc(short(t))}</small>${esc(i.label)}</span></label>`).join("")||`<p class="none">Nothing planned</p>`}
+    </article>`;}).join("")}</div>`;
+}
+
+// Timeline: every subject as a bar from start to deadline, with today, target and your finish date.
+function vTimeline(){
+  const x0=new Date(PLAN_START.getFullYear(),PLAN_START.getMonth(),1), x1=new Date(PLAN_END.getFullYear(),PLAN_END.getMonth()+1,1), span=diff(x0,x1), X=d=>Math.max(0,Math.min(100,diff(x0,d)/span*100));
+  const months=[]; for(let m=new Date(x0);m<x1;m=new Date(m.getFullYear(),m.getMonth()+1,1)) months.push(m);
+  const behind=C.filter(([,c])=>c.status[1]==="bad");
+  const title=!behind.length?"Everything is on pace":behind.length>2?`${behind.length} of ${C.length} subjects are behind`:behind.map(([t,c])=>`${short(t)} is ${c.status[0]}`).join(" and ")+(behind.length<C.length?"; the rest are on pace":"");
+  const [st,sc]=C.find(([t])=>t.id===selLane)||C[0];
+  return `<h2 class="headline">${esc(title)}</h2>
+  <section class="chart"><div class="inner">
+    <div class="axis">${months.map(m=>`<span style="left:${X(m)}%">${m.toLocaleDateString("en-IN",{month:"short"})}</span>`).join("")}</div>
+    <div class="lanes">
+      <div class="vline today" style="left:${X(today)}%"><span>Today</span></div>
+      <div class="vline tgt" style="left:${X(D(TARGET))}%"></div>
+      ${C.map(([t,c])=>`
+      <button class="lane ${t.id===st.id?"on":""}" data-lane="${t.id}" aria-pressed="${t.id===st.id}">
+        <span class="lname">${esc(t.name)}<em class="status ${c.status[1]}">${c.status[0]}</em></span>
+        <span class="track"><span class="plan" style="left:${X(c.start)}%;width:${X(c.dl)-X(c.start)}%"><span class="fill" style="width:${c.doneH/c.total*100}%"></span></span>
+        ${c.rem?`<span class="eta ${c.late?"late":""}" style="left:${X(c.eta)}%"></span>`:""}</span>
+      </button>`).join("")}
+    </div></div>
+    <p class="legend"><i class="k today"></i>Today <i class="k tgt"></i>Target ${fmt(D(TARGET))} <i class="k eta"></i>Your finish date, red when after the deadline</p>
+  </section>
+  <section class="detail">
+    <h2>${esc(st.name)}</h2>
+    <div class="figs"><div><b>${h1(sc.doneH)}<small>/${h1(sc.total)} h</small></b><span>done</span></div><div><b class="${sc.past?"late":""}">${sc.rem===0?"–":sc.past?"Past":h1(sc.need)+" h"}</b><span>needed per day</span></div><div><b class="${sc.late?"late":""}">${fmt(sc.eta)}</b><span>finish at your pace</span></div><div><b>${fmt(sc.dl)}</b><span>deadline</span></div></div>
+  </section>`;
+}
+
+// Streak: hours ticked per day, as a calendar.
+function vStreak(){
+  const items=allItems(), on={}; for(const x of items){const d=state.done[x.i.id]; if(d)(on[d]=on[d]||[]).push(x);}
+  const hrs=k=>(on[k]||[]).reduce((s,x)=>s+x.i.h,0), lvl=h=>h===0?0:h<3?1:h<6?2:h<9?3:4;
+  let streak=0; for(let d=addD(today,hrs(ymd(today))?0:-1);hrs(ymd(d))>0;d=addD(d,-1)) streak++;
+  let best=0,run=0; for(let d=new Date(PLAN_START);d<=today;d=addD(d,1)){run=hrs(ymd(d))?run+1:0;best=Math.max(best,run);}
+  const week=[0,1,2,3,4,5,6].reduce((s,k)=>s+hrs(ymd(addD(today,-k))),0);
+  const allDone=items.filter(x=>state.done[x.i.id]).reduce((s,x)=>s+x.i.h,0), allH=items.reduce((s,x)=>s+x.i.h,0);
+  const start=addD(PLAN_START,-((PLAN_START.getDay()+6)%7)), weeks=Math.ceil((diff(start,PLAN_END)+1)/7);
+  const sel=D(selDay), planned=items.filter(x=>x.i.date===selDay&&!state.done[x.i.id]);
+  return `<div class="shead"><h2 class="headline">${streak?`${streak}-day streak`:"No streak yet"}</h2>
+    <div class="kpis"><div><b>${h1(week)} h</b><span>last 7 days</span></div><div><b>${best}</b><span>best streak</span></div><div><b>${Math.round(allDone/allH*100)}%</b><span>${h1(allDone)} of ${h1(allH)} h</span></div></div></div>
+  <section class="heat"><div class="grid">
+    <div class="wd"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
+    ${Array.from({length:weeks},(_,w)=>{const mon=addD(start,w*7);return `<div class="col"><span class="mo">${mon.getDate()<=7?mon.toLocaleDateString("en-IN",{month:"short"}):""}</span>${[0,1,2,3,4,5,6].map(k=>{const d=addD(mon,k),key=ymd(d),h=hrs(key);
+      return `<button class="cell l${d>today?"f":lvl(h)}${key===ymd(today)?" t":""}${key===TARGET?" tg":""}${key===selDay?" sel":""}" data-day="${key}" aria-label="${fmt(d)}: ${h1(h)} h done" aria-pressed="${key===selDay}"></button>`;}).join("")}</div>`;}).join("")}
+  </div><p class="legend">Less <i class="cell l0"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i> More · solid outline today, dashed the ${fmt(D(TARGET))} target</p></section>
+  <section class="dayl"><h2>${sel.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})} · ${h1(hrs(selDay))} h done</h2>
+    ${(on[selDay]||[]).concat(planned).map(({t,i})=>`<label class="r">${cb(i)}<span>${esc(i.label)}</span><em>${esc(short(t))}${state.done[i.id]?"":" · planned"}</em></label>`).join("")||`<p class="muted">Nothing ticked or planned on this day.</p>`}
+  </section>`;
+}
+
+// Plan: timetable, resources, and moving ticks between copies.
+const TT=[["10:00 – 1:30","DSA sprint","DSA sprint","DSA sprint + catch-up"],["3:00 – 5:00","Spring Boot*","Spring Boot*","Stock lecture"],["5:00 – 6:00","Spring Boot*","Spring Boot*","Aptitude sectional test"],["7:30 – 9:00","Aptitude†","Aptitude†","Full mock on 10, 17, 24, 31 Jan, else off"],["9:00 – 9:30","Aptitude†","Stock live session","Full mock / off"],["9:30 – 10:30","Break","Stock live session","Full mock / off"],["10:30 – 11:00","Chart practice","Stock live session","Full mock / off"],["11:00 – 11:30","Chart practice","Spring Boot*","Off"],["11:30 – 1:00","Spring Boot*","Spring Boot*","Off"]];
+const TTH=["Time","Mon – Fri","Saturday","Sunday"];
+function vPlan(){
+  return `<section><h2>Timetable</h2><div class="tt"><table><thead><tr>${TTH.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>
+    ${TT.map(r=>`<tr>${r.map((c,k)=>`<td data-l="${TTH[k]}" class="${/^(Break|Off)$/.test(c)?"off":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="note">*From 11 Jan, after the Spring Boot checkpoint, 4:30–6:00 and 11:30–1:00 on weekdays become project time. †From 4 Feb, after the test, this slot becomes Core CS.</p></section>
+  <section><h2>Resources</h2><dl>
+    <dt>DSA</dt><dd><a href="https://perryvegehan.github.io/PWP_2_Months/" target="_blank" rel="noopener">60-Day Placement Sprint</a>. Stuck 30 minutes? Read the solution, re-solve it the next day. TCS coding allows Java: 2 public and 5 hidden test cases, no hard-coded input.</dd>
+    <dt>Spring Boot</dt><dd><a href="https://spring.academy" target="_blank" rel="noopener">Spring Academy</a> as the main course, <i>Spring Start Here</i> for weeks 1–2, <a href="https://www.baeldung.com" target="_blank" rel="noopener">Baeldung</a> for lookups.</dd>
+    <dt>Aptitude</dt><dd><a href="https://bfwhv.courses.store/courses/843502" target="_blank" rel="noopener">Campus Monk TCS course</a> (recorded lessons + Lakshya mocks) as the main resource, <a href="https://www.youtube.com/@campusmonk" target="_blank" rel="noopener">Campus Monk on YouTube</a> for extra explanations. Aim: TCS Prime (aptitude, advanced section and both coding questions).</dd>
+  </dl></section>
+  <section class="sync"><h2>Move ticks to your other copy</h2>
+    <div class="row2"><button class="ghost" data-copycode>Copy progress code</button>
+      <input type="text" aria-label="Progress code from your other copy" placeholder="Paste a code from your other copy" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <button class="ghost" data-loadcode>Add ticks</button></div>
+    <p class="note" data-syncmsg>Copy the code in one copy, paste it in the other. Ticks are added, never removed.</p></section>`;
+}
+
+// Motion helpers. Bars grow from where they were when a tick changes them; nothing animates on load or on a view switch.
+const EASE="cubic-bezier(0.23, 1, 0.32, 1)", calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const barKey=b=>b.closest("[data-t]")?.dataset.t||b.closest("[data-lane]")?.dataset.lane;
+// Measured, not read from style: a second tick mid-animation retargets from where the bar visibly is.
+function barWidths(){const m={};document.querySelectorAll(".bar i,.fill").forEach(b=>{const k=barKey(b),pw=b.parentElement.getBoundingClientRect().width;if(k&&pw)m[k]=b.getBoundingClientRect().width/pw*100;});return m;}
+function growBars(before){
+  if(calm) return;
+  document.querySelectorAll(".bar i,.fill").forEach(b=>{const was=before[barKey(b)],now=parseFloat(b.style.width)||0;
+    if(was!=null&&now>0&&Math.abs(was-now)>0.1) b.animate([{transform:`scaleX(${was/now})`},{transform:"scaleX(1)"}],{duration:240,easing:EASE});});
+}
+// The next card in Focus mode arrives from just below, so "Done" visibly moves you forward.
+function enterCard(){const c=focusEl.querySelector(".card"); if(c) c.animate(calm?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:200,easing:EASE});}
+const DRAW={today:vToday,board:vBoard,week:vWeek,timeline:vTimeline,streak:vStreak,plan:vPlan};
+function renderViews(){
+  C=TRACKS.map(t=>[t,calc(t)]);
+  const dsaToday=byId.dsa.items.find(i=>i.date===ymd(today)), toTarget=diff(today,D(TARGET));
+  document.getElementById("vdateline").textContent=today.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+(dsaToday?` · Sprint ${dsaToday.label.split(" · ")[0]}`:"")+(toTarget>=0?` · ${toTarget} days to target (${fmt(D(TARGET))}, buffer ${fmt(D(BUFFER))})`:"");
+  viewEl.className="view v-"+view; viewEl.setAttribute("aria-label",VIEWS.find(x=>x[0]===view)[1]);
+  if(view!=="plan"||!viewEl.querySelector(".sync")) viewEl.innerHTML=DRAW[view]();
+  if(focusEl.open) drawFocus();
+}
+// No tab bar: Views shows the one view picked in the design box (Settings changes it).
+
+// One tick handler for every view; the box you ticked stays under your finger and keeps focus.
+function tick(id,on){ if(on) state.done[id]=ymd(today); else delete state.done[id]; }
+document.addEventListener("change",e=>{
+  const i=e.target; if(!i.matches("input[data-id]")) return;
+  const same=[...document.querySelectorAll(`input[data-id="${i.dataset.id}"]`)], nth=same.indexOf(i), y=i.getBoundingClientRect().top;
+  const bw=barWidths(); tick(i.dataset.id,i.checked); render(); save(); growBars(bw);
+  const n=document.querySelectorAll(`input[data-id="${i.dataset.id}"]`)[nth];
+  if(n){ if(!focusEl.open) window.scrollBy(0,n.getBoundingClientRect().top-y); n.focus({preventScroll:true}); }
+});
+viewEl.addEventListener("toggle",e=>{const d=e.target; if(d.matches("details[data-t]")) d.open?openSubj.add(d.dataset.t):openSubj.delete(d.dataset.t);},true);
+// A subject's details fade in when opened by a click (never when a re-render restores it open).
+viewEl.addEventListener("click",e=>{const s=e.target.closest("details[data-t] > summary"); if(!s||s.parentElement.open) return;
+  [...s.parentElement.children].slice(1).forEach(el=>el.animate(calm?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY(-4px)"},{opacity:1,transform:"none"}],{duration:180,easing:EASE}));});
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("[data-focus]")){skip=0;drawFocus();focusEl.showModal();return;}
+  if(t.closest("[data-close]")){focusEl.close();return;}
+  const dn=t.closest("[data-done]"); if(dn){tick(dn.dataset.done,true);render();save();enterCard();focusEl.querySelector("[data-done],[data-close]")?.focus();return;}
+  if(t.closest("[data-skip]")){skip++;drawFocus();enterCard();focusEl.querySelector("[data-done]")?.focus();return;}
+  const l=t.closest("[data-lane]"); if(l){selLane=l.dataset.lane;render();document.querySelector(`[data-lane="${selLane}"]`)?.focus();return;}
+  const dy=t.closest("[data-day]"); if(dy){selDay=dy.dataset.day;render();document.querySelector(`[data-day="${selDay}"]`)?.focus();return;}
+  const sa=t.closest("[data-showall]"); if(sa){showAll.add(sa.dataset.showall);render();return;}
+  const w=t.closest("[data-week]"); if(w){weekOff=+w.dataset.week?weekOff+ +w.dataset.week:0;render();return;}
+});
+// The dialog would return focus to the button it was opened from, which a re-render may have replaced.
+focusEl.addEventListener("close",()=>{render();setTimeout(()=>document.querySelector("[data-focus]")?.focus());});
+
+// ---- Classic design ----
 const tracksEl=document.getElementById("tracks");
-function render(){
+function renderClassic(){
   const C=TRACKS.map(t=>[t,calc(t)]);
   const dsaToday=byId.dsa.items.find(i=>i.date===ymd(today)), toTarget=diff(today,D(TARGET));
   document.getElementById("dateline").textContent=today.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+(dsaToday?` · Sprint ${dsaToday.label.split(" · ")[0]}`:"")+(toTarget>=0?` · ${toTarget} days to target (${fmt(D(TARGET))}, buffer ${fmt(D(BUFFER))})`:"");
@@ -313,22 +868,6 @@ function render(){
   tracksEl.querySelectorAll("details[open] ul").forEach(u=>{u.scrollTop=sc[u.parentElement.dataset.t]||0;});
 }
 
-// ---- saving: account database when available, else this browser ----
-const LKEY="placement-tracker-v1";
-let ref=null, dirty=false, chain=Promise.resolve();
-const saveEl=document.getElementById("savestate");
-function save(){
-  try{localStorage.setItem(LKEY,JSON.stringify(state))}catch(e){}
-  if(!ref) return;
-  dirty=true;
-  chain=chain.then(async()=>{
-    if(!dirty) return; dirty=false;
-    try{await ref.set({done:state.done});saveEl.textContent="Saved to your account.";}
-    catch(e){saveEl.textContent=e&&e.code==="invalid_argument"?"You can view this tracker but not change it.":"Couldn't save just now. Try ticking again in a moment.";}
-  });
-}
-const EASE="cubic-bezier(0.23, 1, 0.32, 1)";
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const barOf=tid=>tracksEl.querySelector(`details[data-t="${tid}"]`)?.closest(".subject").querySelector(".bar i");
 tracksEl.addEventListener("change",e=>{
   const i=e.target; if(!i.matches("input[type=checkbox]")) return;
@@ -352,35 +891,100 @@ tracksEl.addEventListener("click",e=>{
 {const heads=[...document.querySelectorAll(".tt thead th")].map(th=>th.textContent);
  document.querySelectorAll(".tt tbody tr").forEach(r=>[...r.cells].forEach((c,k)=>{c.dataset.l=heads[k]||"";}));}
 
-// Sync: a code carries the ticks between the claude.ai copy and kuruin.github.io/prep. Ticks are merged, never removed.
-{const msg=document.getElementById("syncMsg"), inp=document.getElementById("codeIn");
- document.getElementById("copyCode").addEventListener("click",async()=>{
-   const code="PT1:"+btoa(JSON.stringify(state.done));
-   try{await navigator.clipboard.writeText(code);msg.textContent="Copied. Paste it into your other copy and press Add ticks.";}
-   catch(e){inp.value=code;inp.select();msg.textContent="Couldn't copy automatically. The code is in the box: copy it from there.";}
- });
- document.getElementById("loadCode").addEventListener("click",()=>{
-   const m=/^PT1:([A-Za-z0-9+/=]+)$/.exec(inp.value.trim()); let got=null;
-   try{got=m&&JSON.parse(atob(m[1]));}catch(e){}
-   if(!got||typeof got!=="object"||Array.isArray(got)){msg.textContent="That isn't a progress code. Copy it again from your other copy.";return;}
-   let n=0;
-   for(const [k,v] of Object.entries(got)) if(/^[a-z]+\d+$/.test(k)&&typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)&&!state.done[k]){state.done[k]=v;n++;}
-   render(); save(); inp.value="";
-   msg.textContent=n?`Added ${n} tick${n===1?"":"s"}.`:"Nothing new: this copy already has all those ticks.";
- });}
 
+// ---- which design: Classic (one page) or Views (tabs). Chosen on the first visit, changed from Settings. ----
+const DESIGNS=["classic","views"];
+// The one view the Views design shows, chosen with the design.
+const startOf=()=>VIEWS.some(v=>v[0]===state.startView)?state.startView:"today";
+function render(){
+  const d=DESIGNS.includes(state.design)?state.design:"classic";
+  document.body.dataset.design=d;
+  d==="views"?renderViews():renderClassic();
+}
+const designEl=document.getElementById("design");
+function openDesign(welcome){
+  designEl.classList.toggle("welcome",welcome);
+  document.getElementById("design-title").textContent=welcome?"Pick a design":"Design";
+  document.getElementById("design-sub").textContent=welcome?"Both show the same plan and the same ticks. You can switch any time from Settings.":"Both show the same plan and the same ticks.";
+  const cur=DESIGNS.includes(state.design)?state.design:"classic";
+  designEl.querySelector(`.dz-opt input[value="${cur}"]`).checked=true;
+  designEl.querySelector(`.dz-seg input[value="${startOf()}"]`).checked=true;
+  designEl.showModal();
+  designEl.querySelector(".dz-opt input:checked").focus();
+}
+// Apply the choice the moment it's made (not on the dialog's close event, which can arrive late).
+function applyDesign(){
+  const pick=designEl.querySelector(".dz-opt input:checked")?.value||"classic";
+  const start=pick==="views"?designEl.querySelector(".dz-seg input:checked")?.value:state.startView;
+  designEl.close();
+  const startChanged=pick==="views"&&start!==state.startView;
+  if(pick!==state.design||startChanged){
+    state.design=pick; if(start) state.startView=start;
+    if(pick==="views") view=startOf();
+    render();save();
+  }
+  setTimeout(()=>document.querySelector(`#${pick} [data-settings]`)?.focus());
+}
+designEl.querySelector("form").addEventListener("submit",e=>{e.preventDefault(); e.submitter?.value==="ok"||designEl.classList.contains("welcome")?applyDesign():designEl.close();});
+// On the first visit Esc keeps the selected card too, so the question isn't asked again.
+designEl.addEventListener("cancel",e=>{if(designEl.classList.contains("welcome")){e.preventDefault();applyDesign();}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-settings]")) openDesign(false);});
+// Double-clicking a card confirms it.
+designEl.addEventListener("dblclick",e=>{if(e.target.closest(".dz-opt")) applyDesign();});
+
+// ---- saving: account database when available, else this browser ----
+const LKEY="placement-tracker-v1";
+let ref=null, dirty=false, chain=Promise.resolve();
+const setSave=t=>document.querySelectorAll("[data-savestate]").forEach(el=>el.textContent=t);
+function save(){
+  try{localStorage.setItem(LKEY,JSON.stringify(state))}catch(e){}
+  if(!ref) return;
+  dirty=true;
+  chain=chain.then(async()=>{
+    if(!dirty) return; dirty=false;
+    const doc={done:state.done}; if(state.design) doc.design=state.design; if(state.startView) doc.startView=state.startView;
+    try{await ref.set(doc);setSave("Saved to your account.");}
+    catch(e){setSave(e&&e.code==="invalid_argument"?"You can view this tracker but not change it.":"Couldn't save just now. Try ticking again in a moment.");}
+  });
+}
+
+// ---- sync: a code carries the ticks between the claude.ai copy and kuruin.github.io/prep. Ticks are merged, never removed. ----
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-copycode],[data-loadcode]"); if(!b) return;
+  const box=b.closest(".sync"), msg=box.querySelector("[data-syncmsg]"), inp=box.querySelector("input");
+  if(b.matches("[data-copycode]")){
+    const code="PT1:"+btoa(JSON.stringify(state.done));
+    try{await navigator.clipboard.writeText(code);msg.textContent="Copied. Paste it into your other copy and press Add ticks.";}
+    catch(err){inp.value=code;inp.select();msg.textContent="Couldn't copy automatically. The code is in the box: copy it from there.";}
+    return;
+  }
+  const m=/^PT1:([A-Za-z0-9+/=]+)$/.exec(inp.value.trim()); let got=null;
+  try{got=m&&JSON.parse(atob(m[1]));}catch(err){}
+  if(!got||typeof got!=="object"||Array.isArray(got)){msg.textContent="That isn't a progress code. Copy it again from your other copy.";return;}
+  let n=0;
+  for(const [k,v] of Object.entries(got)) if(/^[a-z]+\d+$/.test(k)&&typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)&&!state.done[k]){state.done[k]=v;n++;}
+  render(); save(); inp.value="";
+  msg.textContent=n?`Added ${n} tick${n===1?"":"s"}.`:"Nothing new: this copy already has all those ticks.";
+});
+
+// ---- start: show what this browser has, then ask for a design once we know none was chosen ----
 try{const s=JSON.parse(localStorage.getItem(LKEY)); if(s&&s.done) state=s;}catch(e){}
+view=startOf();
 render();
+let asked=false;
+const askIfNew=()=>{ if(asked) return; asked=true; if(!DESIGNS.includes(state.design)) openDesign(true); };
 
 (async()=>{
   const db=window.claude&&window.claude.use?await window.claude.use("db").catch(()=>null):null;
-  if(!db){saveEl.textContent="Progress is saved in this browser only.";return;}
+  if(!db){setSave("Progress is saved in this browser only.");askIfNew();return;}
   ref=db.doc("tracker/state");
-  let timer=setTimeout(()=>{saveEl.textContent="Can't reach your saved progress yet. Showing what this browser has.";},10000);
+  let timer=setTimeout(()=>{setSave("Can't reach your saved progress yet. Showing what this browser has.");askIfNew();},10000);
   ref.onSnapshot(s=>{
-    if(s.exists){const d=s.data(); state={done:{...(d.done||{})}};}
-    if(!s.metadata.fromCache){clearTimeout(timer);saveEl.textContent="Saved to your account.";}
+    if(s.exists){const d=s.data(); state={done:{...(d.done||{})},design:DESIGNS.includes(d.design)?d.design:state.design,startView:d.startView||state.startView};}
+    view=startOf();
+    if(!s.metadata.fromCache){clearTimeout(timer);setSave("Saved to your account.");}
     render();
-  },e=>{clearTimeout(timer);saveEl.textContent="Couldn't load saved progress. Ticks are kept in this browser only.";ref=null;});
+    if(!s.metadata.fromCache) askIfNew();
+  },e=>{clearTimeout(timer);setSave("Couldn't load saved progress. Ticks are kept in this browser only.");ref=null;askIfNew();});
 })();
 </script>
