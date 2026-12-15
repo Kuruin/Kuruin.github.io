@@ -1,3 +1,6 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Placement Prep Plan</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -74,6 +77,7 @@ ul.items .meta{color:var(--faint);font-size:.8rem;white-space:nowrap}
 ul.items input:checked ~ .lbl{color:var(--faint);text-decoration:line-through}
 ul.items li.next .lbl{font-weight:500}
 ul.items li.next .meta{color:var(--accent)}
+.hard{color:var(--faint);font-size:.78rem;margin-left:6px}
 
 /* timetable */
 .tt{overflow-x:auto}
@@ -121,26 +125,25 @@ dt{color:var(--muted)} dd{margin:0}
         <tbody>
           <tr><td>10:00 – 1:30</td><td>DSA sprint</td><td>DSA sprint</td><td>DSA sprint + catch-up</td></tr>
           <tr><td>3:00 – 5:00</td><td>Spring Boot*</td><td>Spring Boot*</td><td>Stock lecture</td></tr>
-          <tr><td>5:00 – 6:00</td><td>Spring Boot*</td><td>Spring Boot*</td><td>Aptitude mock</td></tr>
-          <tr><td>7:30 – 8:30</td><td>Aptitude</td><td>Aptitude + Core CS</td><td class="off">Off</td></tr>
-          <tr><td>8:30 – 9:00</td><td>Core CS</td><td>Aptitude + Core CS</td><td class="off">Off</td></tr>
-          <tr><td>9:00 – 9:30</td><td>Core CS</td><td>Stock live session</td><td class="off">Off</td></tr>
-          <tr><td>9:30 – 10:30</td><td class="off">Break</td><td>Stock live session</td><td class="off">Off</td></tr>
-          <tr><td>10:30 – 11:00</td><td>Chart practice</td><td>Stock live session</td><td class="off">Off</td></tr>
+          <tr><td>5:00 – 6:00</td><td>Spring Boot*</td><td>Spring Boot*</td><td>Aptitude sectional test</td></tr>
+          <tr><td>7:30 – 9:00</td><td>Aptitude†</td><td>Aptitude†</td><td>Full mock on 10, 17, 24, 31 Jan, else off</td></tr>
+          <tr><td>9:00 – 9:30</td><td>Aptitude†</td><td>Stock live session</td><td>Full mock / off</td></tr>
+          <tr><td>9:30 – 10:30</td><td class="off">Break</td><td>Stock live session</td><td>Full mock / off</td></tr>
+          <tr><td>10:30 – 11:00</td><td>Chart practice</td><td>Stock live session</td><td>Full mock / off</td></tr>
           <tr><td>11:00 – 11:30</td><td>Chart practice</td><td>Spring Boot*</td><td class="off">Off</td></tr>
           <tr><td>11:30 – 1:00</td><td>Spring Boot*</td><td>Spring Boot*</td><td class="off">Off</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">*After the Spring Boot checkpoint (planned for 29 Dec), 4:30–6:00 and 11:30–1:00 on weekdays become project time.</p>
+    <p class="note">*From 11 Jan, after the Spring Boot checkpoint, 4:30–6:00 and 11:30–1:00 on weekdays become project time. †From 4 Feb, after the test, this slot becomes Core CS.</p>
   </section>
 
   <section>
     <h2>Resources</h2>
     <dl>
-      <dt>DSA</dt><dd><a href="https://perryvegehan.github.io/PWP_2_Months/" target="_blank" rel="noopener">60-Day Placement Sprint</a>. Stuck 30 minutes? Read the solution, re-solve it the next day.</dd>
+      <dt>DSA</dt><dd><a href="https://perryvegehan.github.io/PWP_2_Months/" target="_blank" rel="noopener">60-Day Placement Sprint</a>. Stuck 30 minutes? Read the solution, re-solve it the next day. TCS coding allows Java: 2 public and 5 hidden test cases, no hard-coded input.</dd>
       <dt>Spring Boot</dt><dd><a href="https://spring.academy" target="_blank" rel="noopener">Spring Academy</a> as the main course, <i>Spring Start Here</i> for weeks 1–2, <a href="https://www.baeldung.com" target="_blank" rel="noopener">Baeldung</a> for lookups.</dd>
-      <dt>Aptitude</dt><dd class="muted">Not chosen yet. Pick one resource and use it for every topic.</dd>
+      <dt>Aptitude</dt><dd><a href="https://bfwhv.courses.store/courses/843502" target="_blank" rel="noopener">Campus Monk TCS course</a> (recorded lessons + Lakshya mocks) as the main resource, <a href="https://www.youtube.com/@campusmonk" target="_blank" rel="noopener">Campus Monk on YouTube</a> for extra explanations. Aim: TCS Prime (aptitude, advanced section and both coding questions).</dd>
     </dl>
   </section>
 </div>
@@ -157,24 +160,35 @@ const fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
 const h1=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,"");
 const today=new Date();today.setHours(0,0,0,0);
 
+// Change these two when the TCS NQT 2027 dates are announced.
+const TARGET="2027-01-29", BUFFER="2027-02-03";
+const AFTER=ymd(addD(D(BUFFER),1));
+const HARD=[8,12,28,32,36,47,53];
 const L=(id,label,h)=>({id,label,h});
 const TRACKS=[
-  {id:"dsa",name:"DSA sprint",start:"2026-12-01",deadline:"2027-01-29",budget:3,
-   items:SPRINT.map((t,i)=>({id:"d"+(i+1),label:`Day ${i+1} · ${t}`,h:3,date:ymd(addD(D("2026-12-01"),i))}))},
-  {id:"sb",name:"Spring Boot",start:"2026-12-01",deadline:"2026-12-28",budget:4,
+  {id:"dsa",name:"DSA sprint",start:"2026-12-16",deadline:"2027-02-11",budget:3.1,
+   note:"Days marked hard are the first to drop if the test comes sooner.",
+   items:[{id:"d1",label:"Days 1–3 · Setup, loops, functions & arrays",h:4,date:"2026-12-16"}]
+     .concat(SPRINT.slice(3).map((t,i)=>({id:"d"+(i+4),label:`Day ${i+4} · ${t}`,h:3,date:ymd(addD(D("2026-12-17"),i)),hard:HARD.includes(i+4)})))},
+  {id:"sb",name:"Spring Boot",start:"2026-12-16",deadline:"2027-01-10",budget:3.5,
    items:[L("sb1","Java refresh: OOP, collections, streams, exceptions",9),L("sb2","Maven and a first app from Spring Initializr",3),L("sb3","Spring core: IoC, dependency injection, beans",6),L("sb4","REST controllers, request mapping, DTOs",8),L("sb5","Spring Data JPA and Hibernate basics",8),L("sb6","Connect MySQL or PostgreSQL",3),L("sb7","Entity relationships (one-to-many, many-to-many)",6),L("sb8","Validation, global exception handling, logging",5),L("sb9","Pagination and sorting",3),L("sb10","Build a small practice API end to end",12),L("sb11","Spring Security basics",6),L("sb12","JWT authentication and role-based access",8),L("sb13","Testing with JUnit and Mockito",6),L("sb14","Checkpoint: CRUD API with JPA + JWT login, no tutorial",8)]},
-  {id:"proj",name:"Projects",start:"2026-12-29",deadline:"2027-01-25",budget:3,after:"sb",
-   items:[L("p1","Plan the app: entities, endpoints, database schema",4),L("p2","CRUD APIs and JWT login",15),L("p3","File upload, email, calling external APIs",8),L("p4","React frontend connected to the APIs",15),L("p5","Forms, state and error handling",8),L("p6","Swagger / OpenAPI docs and caching",4),L("p7","Docker, then deploy backend and frontend",8),L("p8","README with screenshots and API docs",3),L("p9","Standout features or a second, smaller project",15),L("p10","Spring Boot interview questions, microservices theory",6)]},
-  {id:"apt",name:"Aptitude",start:"2026-12-01",deadline:"2027-01-29",budget:0.9,
-   items:[L("a1","Number system",3),L("a2","Percentages",2),L("a3","Ratio and proportion",2),L("a4","Profit and loss",3),L("a5","Simple and compound interest",2),L("a6","Averages, mixtures and alligations",3),L("a7","Time and work",3),L("a8","Time, speed and distance",3),L("a9","Series, coding-decoding",2),L("a10","Blood relations, directions",2),L("a11","Verbal: reading comprehension, sentence correction",4),L("a12","Permutations and combinations",3),L("a13","Probability",3),L("a14","Data interpretation",3),L("a15","Seating arrangement, puzzles",4),L("a16","Mock 1",1),L("a17","Mock 2",1),L("a18","Mock 3",1),L("a19","Mock 4 (TCS NQT paper)",1),L("a20","Mock 5 (Infosys paper)",1),L("a21","Mock 6",1)]},
-  {id:"cs",name:"Core CS",start:"2026-12-01",deadline:"2027-01-25",budget:0.9,
-   items:[L("c1","OOP: the 4 pillars",3),L("c2","OOP: interfaces, abstract classes, overloading vs overriding",3),L("c3","DBMS: ER model, keys, normalization",4),L("c4","SQL: joins, GROUP BY, subqueries, 20 practice queries",5),L("c5","DBMS: transactions, ACID, indexing",3),L("c6","OS: processes, threads, scheduling",4),L("c7","OS: deadlock, memory, paging",4),L("c8","CN: OSI, TCP vs UDP, HTTP, DNS",5),L("c9","System design basics: client-server, caching, load balancer",4),L("c10","Revise one-page notes for OOP, DBMS, OS, CN",3)]},
+  {id:"proj",name:"Project 1",start:"2027-01-11",deadline:BUFFER,budget:2.7,after:"sb",
+   items:[L("p1","Plan the app: entities, endpoints, database schema",4),L("p2","CRUD APIs and JWT login",15),L("p3","File upload, email, calling external APIs",8),L("p4","React frontend connected to the APIs",15),L("p5","Forms, state and error handling",8),L("p6","Swagger / OpenAPI docs and caching",4),L("p7","Docker, then deploy backend and frontend",8),L("p8","README with screenshots and API docs",3)]},
+  {id:"apt",name:"Aptitude (Campus Monk)",start:"2026-12-16",deadline:BUFFER,budget:2,
+   note:"Hours are estimates: each video at 1.5× plus its practice set. Full mocks are on Sunday evenings.",
+   items:[L("q1","Quant · Percentage (with DPP)",2.5),L("q2","Quant · Ratio and proportion",1.5),L("q3","Quant · Mixture and alligation",2.5),L("q4","Quant · Profit, loss and discount",2.5),L("q5","Quant · Simple and compound interest, installments",3),L("q6","Quant · Time and work, pipes and cisterns",2.5),L("q7","Quant · Ages",3),L("q8","Quant · Partnership and average",3),L("q9","Quant · Data interpretation and set theory (advanced)",7),L("q10","Quant · Time, speed and distance",2.5),L("q11","Quant · Boats and streams",1),L("q12","Quant · Number system",2.5),L("q13","Quant · LCM and HCF",1),L("q14","Quant · Permutation and combination",2),L("q15","Quant · Probability",1.5),L("q16","Quant · Mensuration",5),L("q17","Quant · Clocks",1),L("q18","Quant · Quadratic equations",1.5),L("q19","Quant · Statistics",1.5),
+     L("l1","Reasoning · Alphabet and coding-decoding",3),L("l2","Reasoning · Distance and direction",1),L("l3","Reasoning · Linear and parallel arrangement",2),L("l4","Reasoning · Blood relation",1),L("l5","Reasoning · Circular arrangement",1.5),L("l6","Reasoning · Square and triangle arrangement",1),L("l7","Reasoning · Floor arrangement",1),L("l8","Reasoning · Puzzles",2),L("l9","Reasoning · Critical reasoning and syllogism",4),L("l10","Reasoning · Number series",3.5),L("l11","Reasoning · Data sufficiency",2),L("l12","Reasoning · Dice, mirror and water images",2),L("l13","Reasoning · Inequalities",1),L("l14","Reasoning · Clocks and calendar",2),
+     L("v1","Verbal · Sentence completion (fill-in-the-blanks one-shots)",3),L("v2","Verbal · Passage recall practice",2),L("v3","Verbal · Email writing practice",2),
+     L("x1","Advanced quant and reasoning videos + practice",5),L("y1","TCS NQT previous-year questions, part 1",6),L("y2","TCS NQT previous-year questions, part 2",6),
+     {id:"m1",label:"Full mock 1 (Lakshya)",h:4,date:"2027-01-10"},{id:"m2",label:"Full mock 2 (Lakshya)",h:4,date:"2027-01-17"},{id:"m3",label:"Full mock 3 (Lakshya)",h:4,date:"2027-01-24"},{id:"m4",label:"Full mock 4 (Lakshya)",h:4,date:"2027-01-31"}]},
+  {id:"cs",name:"After the test: Core CS + interview prep",start:AFTER,deadline:"2027-02-25",budget:2.7,
+   items:[L("c1","OOP: the 4 pillars",3),L("c2","OOP: interfaces, abstract classes, overloading vs overriding",3),L("c3","DBMS: ER model, keys, normalization",4),L("c4","SQL: joins, GROUP BY, subqueries, 20 practice queries",5),L("c5","DBMS: transactions, ACID, indexing",3),L("c6","OS: processes, threads, scheduling",4),L("c7","OS: deadlock, memory, paging",4),L("c8","CN: OSI, TCP vs UDP, HTTP, DNS",5),L("c9","System design basics: client-server, caching, load balancer",4),L("c10","Revise one-page notes for OOP, DBMS, OS, CN",3),L("p9","Standout features or a second, smaller project",15),L("p10","Spring Boot interview questions, microservices theory",6)]},
   {id:"stock",name:"Stock market",start:"2026-12-05",deadline:"2027-01-31",budget:4/7,
    items:Array.from({length:18},(_,i)=>{const w=Math.floor(i/2),sat=i%2===0,d=addD(D("2026-12-05"),w*7+(sat?0:1));
      return {id:"s"+(i+1),label:sat?"Saturday live session":"Sunday lecture",h:2,date:ymd(d)}})}
 ];
 
-let state={done:{}};
+let state={done:{s1:"2026-12-05",s2:"2026-12-06",s3:"2026-12-12"}};
 const byId=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
 
 function calc(t){
@@ -205,7 +219,8 @@ function calc(t){
   const todo=[]; let cum=0;
   if(!notStarted&&rem>0){
     const target=Math.max(need,0.5);
-    for(const i of t.items){ if(state.done[i.id]) continue; todo.push(i); cum+=i.h; if(cum>=target-0.01) break; }
+    for(const i of t.items){ if(!state.done[i.id]&&i.date&&D(i.date)<=today){todo.push(i);cum+=i.h;} }
+    for(const i of t.items){ if(cum>=target-0.01) break; if(state.done[i.id]||i.date) continue; todo.push(i); cum+=i.h; }
   }
   return {total,doneH,rem,start,dl,expected,need,pace,projected,eta,status,notStarted,todo,late:rem>0&&eta>dl};
 }
@@ -214,12 +229,12 @@ const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const tracksEl=document.getElementById("tracks");
 function render(){
   const C=TRACKS.map(t=>[t,calc(t)]);
-  const sprintDay=diff(D("2026-12-01"),today)+1;
-  document.getElementById("dateline").textContent=today.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+(sprintDay>=1&&sprintDay<=60?` · Sprint day ${sprintDay} of 60`:"");
+  const dsaToday=byId.dsa.items.find(i=>i.date===ymd(today)), toTarget=diff(today,D(TARGET));
+  document.getElementById("dateline").textContent=today.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+(dsaToday?` · Sprint ${dsaToday.label.split(" · ")[0]}`:"")+(toTarget>=0?` · ${toTarget} days to target (${fmt(D(TARGET))}, buffer ${fmt(D(BUFFER))})`:"");
 
   const rows=C.filter(([,c])=>c.todo.length).map(([t,c])=>{
     const first=c.todo[0], more=c.todo.length-1;
-    const hrs=Math.max(Math.min(c.need,c.todo.reduce((s,i)=>s+i.h,0)),0.5);
+    const hrs=Math.max(c.todo.filter(i=>i.date).reduce((s,i)=>s+i.h,0),Math.min(c.need,c.todo.reduce((s,i)=>s+i.h,0)),0.5);
     return `<div class="row"><span class="sub">${t.name}</span><span class="task">${esc(first.label)}${more>0?` <span class="muted">+${more} more</span>`:""}</span><span class="h">${h1(hrs)} h</span></div>`;
   }).join("");
   document.getElementById("today").innerHTML=rows||`<p class="muted">Nothing due today.</p>`;
@@ -240,9 +255,10 @@ function render(){
     const nextId=c.todo[0]?.id, doneN=t.items.filter(i=>state.done[i.id]).length;
     const items=t.items.map(i=>{const d=state.done[i.id];
       const meta=d?fmt(D(d)):(i.date?fmt(D(i.date)):h1(i.h)+" h");
-      return `<li class="${i.id===nextId?"next":""}"><label><input type="checkbox" id="${i.id}" ${d?"checked":""}><span class="lbl">${esc(i.label)}</span><span class="meta">${meta}</span></label></li>`}).join("");
+      return `<li class="${i.id===nextId?"next":""}"><label><input type="checkbox" id="${i.id}" ${d?"checked":""}><span class="lbl">${esc(i.label)}${i.hard?'<small class="hard">hard</small>':""}</span><span class="meta">${meta}</span></label></li>`}).join("");
     return `<article class="subject">
       <div class="shead"><h3>${t.name}</h3><span class="status ${c.status[1]}">${c.status[0]}</span></div>
+      ${t.note?`<p class="note">${t.note}</p>`:""}
       <div class="bar" role="progressbar" aria-label="${t.name} progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i>${c.notStarted||c.rem===0?"":`<u style="left:calc(${exp}% - 1px)"></u>`}</div>
       <div class="metrics">
         <div><span>Done</span><b>${h1(c.doneH)} / ${h1(c.total)} h</b></div>
