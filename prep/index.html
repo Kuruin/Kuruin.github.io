@@ -1,7 +1,11 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
 <title>Placement Prep Plan</title>
+<meta name="claude:search" content="A personal placement-prep tracker with tick-off tasks for a DSA sprint, Spring Boot, a project, TCS NQT aptitude, Core CS and a stock market course. It shows hours needed per day, projected finish dates and a weekly timetable, in a quiet single-column layout. Also a study planner or exam countdown.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -9,7 +13,7 @@
 :root{
   --bg:#fbfbfa; --fg:#151515; --muted:#6e6e6a; --faint:#a3a3a0; --line:#e7e7e4; --track:#ececea;
   --accent:#2d5bdb; --good:#1f7a4d; --bad:#c0392b;
-  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font:"Inter","Inter Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#121212; --fg:#ececea; --muted:#9a9a96; --faint:#66665f; --line:#262624; --track:#2a2a28;
@@ -17,16 +21,18 @@
 :root[data-theme="dark"]{
   --bg:#121212; --fg:#ececea; --muted:#9a9a96; --faint:#66665f; --line:#262624; --track:#2a2a28;
   --accent:#7f9dff; --good:#5cc391; --bad:#ef7b6e; color-scheme:dark}
+@font-face{font-family:"Inter Fallback";src:local("Arial");ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%;size-adjust:107.4%}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
-.wrap{max-width:720px;margin:0 auto;padding-block:56px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+.wrap{max-width:720px;margin:0 auto;padding-top:max(56px,env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
 h1,h2,h3{margin:0;font-weight:600;line-height:1.25;text-wrap:balance}
 h1{font-size:1.75rem}
 h2{font-size:1rem}
 h3{font-size:.95rem}
 p{margin:0;text-wrap:pretty}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
+@media (hover:hover) and (pointer:fine){a:hover{text-decoration:underline}details summary:hover{color:var(--fg)}}
 a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 .muted{color:var(--muted)}
 .small{font-size:.85rem}
@@ -57,7 +63,7 @@ header p{color:var(--muted);max-width:60ch}
 .status{font-size:.85rem;color:var(--muted);white-space:nowrap}
 .status.good{color:var(--good)} .status.bad{color:var(--bad)}
 .bar{position:relative;height:4px;background:var(--track);border-radius:2px}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--fg);border-radius:2px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--fg);border-radius:2px;transform-origin:left center}
 .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent);border-radius:1px}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -65,19 +71,30 @@ header p{color:var(--muted);max-width:60ch}
 .metrics span{color:var(--muted);font-size:.78rem}
 .metrics b{font-weight:500;font-size:.95rem}
 .metrics b.late{color:var(--bad)}
-details summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;width:max-content}
+details summary{cursor:pointer;color:var(--muted);font-size:.85rem;list-style:none;width:max-content;padding:12px 0;margin:-12px 0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+details summary:active{color:var(--fg)}
 details summary::-webkit-details-marker{display:none}
-details summary:hover{color:var(--fg)}
 details summary::after{content:" +"}
 details[open] summary::after{content:" −"}
-ul.items{list-style:none;margin:10px 0 0;padding:0;max-height:360px;overflow-y:auto}
-ul.items li label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;font-size:.9rem;cursor:pointer}
+ul.items{list-style:none;margin:10px 0 0;padding:0 12px 0 0;max-height:360px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ul.items li label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:11px 0;font-size:.9rem;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 ul.items input{accent-color:var(--fg);margin:0;translate:0 2px}
+ul.items li label:active .lbl{opacity:.6}
 ul.items .meta{color:var(--faint);font-size:.8rem;white-space:nowrap}
 ul.items input:checked ~ .lbl{color:var(--faint);text-decoration:line-through}
 ul.items li.next .lbl{font-weight:500}
 ul.items li.next .meta{color:var(--accent)}
 .hard{color:var(--faint);font-size:.78rem;margin-left:6px}
+
+/* sync between the claude.ai copy and kuruin.github.io/prep */
+.sync .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sync input{flex:1 1 220px;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.sync .note{margin-top:8px}
+button{font:inherit;font-size:.9rem;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}
+button:active{transform:scale(0.97)}
+button:focus-visible,.sync input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){button:hover{background:var(--track)}}
+@media (prefers-reduced-motion:reduce){button:active{transform:none;opacity:.7}}
 
 /* timetable */
 .tt{overflow-x:auto}
@@ -86,6 +103,15 @@ th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)
 th{font-weight:500;color:var(--muted);font-size:.8rem}
 td:first-child{color:var(--muted);white-space:nowrap}
 td.off{color:var(--faint)}
+@media (max-width:600px){
+  .tt table{min-width:0}
+  .tt thead{display:none}
+  .tt tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .tt td{display:flow-root;border:0;padding:3px 0 3px 6.5em}
+  .tt td::before{content:attr(data-l);float:left;width:6em;margin-left:-6.5em;color:var(--muted);font-size:.8rem}
+  .tt td:first-child{padding-left:0;color:var(--fg);font-weight:500}
+  .tt td:first-child::before{content:none}
+}
 .note{color:var(--muted);font-size:.85rem}
 
 /* resources */
@@ -100,6 +126,15 @@ dt{color:var(--muted)} dd{margin:0}
     <h1>Placement Prep Plan</h1>
     <p>Tick off what you finish. Each subject shows the hours a day you need to finish on time and when you'll finish at your current pace.</p>
     <span class="muted small" id="savestate">Loading your progress…</span>
+    <details class="sync">
+      <summary>Move ticks to your other copy</summary>
+      <div class="row2">
+        <button type="button" id="copyCode">Copy progress code</button>
+        <input id="codeIn" type="text" aria-label="Progress code from your other copy" placeholder="Paste a code from your other copy" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button type="button" id="loadCode">Add ticks</button>
+      </div>
+      <p class="note" id="syncMsg">Copy the code in one copy, paste it in the other. Ticks are added, never removed.</p>
+    </details>
   </header>
 
   <section>
@@ -156,7 +191,7 @@ const D=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const diff=(a,b)=>Math.round((b-a)/DAY);
-const fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const fmt=d=>isNaN(d)?"–":d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:Math.abs(d-new Date())<300*DAY?undefined:"numeric"});
 const h1=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,"");
 const today=new Date();today.setHours(0,0,0,0);
 
@@ -183,7 +218,7 @@ const TRACKS=[
      {id:"m1",label:"Full mock 1 (Lakshya)",h:4,date:"2027-01-10"},{id:"m2",label:"Full mock 2 (Lakshya)",h:4,date:"2027-01-17"},{id:"m3",label:"Full mock 3 (Lakshya)",h:4,date:"2027-01-24"},{id:"m4",label:"Full mock 4 (Lakshya)",h:4,date:"2027-01-31"}]},
   {id:"cs",name:"After the test: Core CS + interview prep",start:AFTER,deadline:"2027-02-25",budget:2.7,
    items:[L("c1","OOP: the 4 pillars",3),L("c2","OOP: interfaces, abstract classes, overloading vs overriding",3),L("c3","DBMS: ER model, keys, normalization",4),L("c4","SQL: joins, GROUP BY, subqueries, 20 practice queries",5),L("c5","DBMS: transactions, ACID, indexing",3),L("c6","OS: processes, threads, scheduling",4),L("c7","OS: deadlock, memory, paging",4),L("c8","CN: OSI, TCP vs UDP, HTTP, DNS",5),L("c9","System design basics: client-server, caching, load balancer",4),L("c10","Revise one-page notes for OOP, DBMS, OS, CN",3),L("p9","Standout features or a second, smaller project",15),L("p10","Spring Boot interview questions, microservices theory",6)]},
-  {id:"stock",name:"Stock market",start:"2026-12-05",deadline:"2027-01-31",budget:4/7,
+  {id:"stock",name:"Stock market",start:"2026-12-05",deadline:"2027-01-31",budget:4/7,unit:"session",
    items:Array.from({length:18},(_,i)=>{const w=Math.floor(i/2),sat=i%2===0,d=addD(D("2026-12-05"),w*7+(sat?0:1));
      return {id:"s"+(i+1),label:sat?"Saturday live session":"Sunday lecture",h:2,date:ymd(d)}})}
 ];
@@ -202,7 +237,8 @@ function calc(t){
                                  : total*Math.min(Math.max(diff(start,today),0),span)/span;
   const notStarted=today<start&&doneH===0;
   const from=today>start?today:start, daysLeft=diff(from,dl)+1;
-  const need=rem===0?0:daysLeft>0?rem/daysLeft:rem;
+  const past=rem>0&&today>dl;
+  const need=rem===0?0:past?t.budget:rem/daysLeft;
   const elapsed=diff(start,today);
   let pace=doneH>0?doneH/Math.max(elapsed,1):0, projected=false;
   if(pace===0||notStarted){pace=t.budget;projected=true;}
@@ -213,6 +249,10 @@ function calc(t){
   let status;
   if(rem===0) status=["Done","good"];
   else if(notStarted) status=["Starts "+fmt(start),""];
+  else if(t.items[0].date){
+    const lateN=t.items.filter(i=>!state.done[i.id]&&D(i.date)<today).length, aheadN=t.items.filter(i=>state.done[i.id]&&D(i.date)>today).length, n=Math.abs(lateN-aheadN), u=(t.unit||"day")+(n===1?"":"s");
+    status=lateN>aheadN?[`${n} ${u} behind`,"bad"]:aheadN>lateN?[`${n} ${u} ahead`,"good"]:["On track","good"];
+  }
   else if(ahead<=-1) status=[`${Math.round(-ahead)} day${Math.round(-ahead)===1?"":"s"} behind`,"bad"];
   else if(ahead>=1) status=[`${Math.round(ahead)} day${Math.round(ahead)===1?"":"s"} ahead`,"good"];
   else status=["On track","good"];
@@ -222,7 +262,7 @@ function calc(t){
     for(const i of t.items){ if(!state.done[i.id]&&i.date&&D(i.date)<=today){todo.push(i);cum+=i.h;} }
     for(const i of t.items){ if(cum>=target-0.01) break; if(state.done[i.id]||i.date) continue; todo.push(i); cum+=i.h; }
   }
-  return {total,doneH,rem,start,dl,expected,need,pace,projected,eta,status,notStarted,todo,late:rem>0&&eta>dl};
+  return {total,doneH,rem,start,dl,expected,need,pace,projected,eta,status,notStarted,todo,past,late:rem>0&&eta>dl};
 }
 
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -234,7 +274,7 @@ function render(){
 
   const rows=C.filter(([,c])=>c.todo.length).map(([t,c])=>{
     const first=c.todo[0], more=c.todo.length-1;
-    const hrs=Math.max(c.todo.filter(i=>i.date).reduce((s,i)=>s+i.h,0),Math.min(c.need,c.todo.reduce((s,i)=>s+i.h,0)),0.5);
+    const hrs=Math.max(Math.min(c.todo.reduce((s,i)=>s+i.h,0),first.date?Math.max(c.need,first.h):c.need),0.5);
     return `<div class="row"><span class="sub">${t.name}</span><span class="task">${esc(first.label)}${more>0?` <span class="muted">+${more} more</span>`:""}</span><span class="h">${h1(hrs)} h</span></div>`;
   }).join("");
   document.getElementById("today").innerHTML=rows||`<p class="muted">Nothing due today.</p>`;
@@ -250,6 +290,7 @@ function render(){
     <div class="stat"><b>${behind}</b><span>subject${behind===1?"":"s"} behind</span></div>`;
 
   const open=new Set([...tracksEl.querySelectorAll("details[open]")].map(d=>d.dataset.t));
+  const sc=Object.fromEntries([...tracksEl.querySelectorAll("details[open] ul")].map(u=>[u.parentElement.dataset.t,u.scrollTop]));
   tracksEl.innerHTML=C.map(([t,c])=>{
     const pct=c.doneH/c.total*100, exp=Math.min(c.expected/c.total*100,100);
     const nextId=c.todo[0]?.id, doneN=t.items.filter(i=>state.done[i.id]).length;
@@ -262,13 +303,14 @@ function render(){
       <div class="bar" role="progressbar" aria-label="${t.name} progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i>${c.notStarted||c.rem===0?"":`<u style="left:calc(${exp}% - 1px)"></u>`}</div>
       <div class="metrics">
         <div><span>Done</span><b>${h1(c.doneH)} / ${h1(c.total)} h</b></div>
-        <div><span>Need per day</span><b>${c.rem===0?"–":h1(c.need)+" h"}</b></div>
+        <div><span>Need per day</span><b class="${c.past?"late":""}">${c.rem===0?"–":c.past?"Past deadline":h1(c.need)+" h"}</b></div>
         <div><span>${c.rem===0?"Finished":c.projected?"Finish (planned pace)":"Finish (your pace)"}</span><b class="${c.late?"late":""}">${fmt(c.eta)}</b></div>
         <div><span>Deadline</span><b>${fmt(c.dl)}</b></div>
       </div>
       <details data-t="${t.id}" ${open.has(t.id)?"open":""}><summary>${doneN} of ${t.items.length} tasks</summary><ul class="items">${items}</ul></details>
     </article>`;
   }).join("");
+  tracksEl.querySelectorAll("details[open] ul").forEach(u=>{u.scrollTop=sc[u.parentElement.dataset.t]||0;});
 }
 
 // ---- saving: account database when available, else this browser ----
@@ -285,11 +327,47 @@ function save(){
     catch(e){saveEl.textContent=e&&e.code==="invalid_argument"?"You can view this tracker but not change it.":"Couldn't save just now. Try ticking again in a moment.";}
   });
 }
+const EASE="cubic-bezier(0.23, 1, 0.32, 1)";
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const barOf=tid=>tracksEl.querySelector(`details[data-t="${tid}"]`)?.closest(".subject").querySelector(".bar i");
 tracksEl.addEventListener("change",e=>{
   const i=e.target; if(!i.matches("input[type=checkbox]")) return;
+  const y=i.getBoundingClientRect().top, tid=i.closest("details").dataset.t, was=parseFloat(barOf(tid).style.width)||0;
   if(i.checked) state.done[i.id]=ymd(today); else delete state.done[i.id];
   render(); save();
+  const n=document.getElementById(i.id);
+  if(n){window.scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true});}
+  // The bar moves from where it was, so a tick visibly moves the subject forward. Only on a tick, never on load.
+  const bar=barOf(tid), now=parseFloat(bar.style.width)||0;
+  if(!calm&&now>0&&now!==was) bar.animate([{transform:`scaleX(${was/now})`},{transform:"scaleX(1)"}],{duration:240,easing:EASE});
 });
+// A task list fades in when opened by a click, never on re-render.
+tracksEl.addEventListener("click",e=>{
+  const s=e.target.closest("summary"); if(!s||s.parentElement.open) return;
+  requestAnimationFrame(()=>{const ul=s.parentElement.querySelector("ul");
+    if(ul) ul.animate(calm?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY(-4px)"},{opacity:1,transform:"none"}],{duration:180,easing:EASE});});
+});
+
+// Timetable: label each cell with its column, for the stacked phone layout.
+{const heads=[...document.querySelectorAll(".tt thead th")].map(th=>th.textContent);
+ document.querySelectorAll(".tt tbody tr").forEach(r=>[...r.cells].forEach((c,k)=>{c.dataset.l=heads[k]||"";}));}
+
+// Sync: a code carries the ticks between the claude.ai copy and kuruin.github.io/prep. Ticks are merged, never removed.
+{const msg=document.getElementById("syncMsg"), inp=document.getElementById("codeIn");
+ document.getElementById("copyCode").addEventListener("click",async()=>{
+   const code="PT1:"+btoa(JSON.stringify(state.done));
+   try{await navigator.clipboard.writeText(code);msg.textContent="Copied. Paste it into your other copy and press Add ticks.";}
+   catch(e){inp.value=code;inp.select();msg.textContent="Couldn't copy automatically. The code is in the box: copy it from there.";}
+ });
+ document.getElementById("loadCode").addEventListener("click",()=>{
+   const m=/^PT1:([A-Za-z0-9+/=]+)$/.exec(inp.value.trim()); let got=null;
+   try{got=m&&JSON.parse(atob(m[1]));}catch(e){}
+   if(!got||typeof got!=="object"||Array.isArray(got)){msg.textContent="That isn't a progress code. Copy it again from your other copy.";return;}
+   let n=0;
+   for(const [k,v] of Object.entries(got)) if(/^[a-z]+\d+$/.test(k)&&typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)&&!state.done[k]){state.done[k]=v;n++;}
+   render(); save(); inp.value="";
+   msg.textContent=n?`Added ${n} tick${n===1?"":"s"}.`:"Nothing new: this copy already has all those ticks.";
+ });}
 
 try{const s=JSON.parse(localStorage.getItem(LKEY)); if(s&&s.done) state=s;}catch(e){}
 render();
