@@ -81,10 +81,11 @@ details[open]::details-content{height:auto;opacity:1}
   html{scroll-padding-top:130px}
   .page{display:block;padding-top:max(10px,env(safe-area-inset-top,0px))}
   .rail{top:0;gap:8px;margin:0 calc(-1*var(--right)) 28px calc(-1*var(--left));padding:max(10px,env(safe-area-inset-top,0px)) var(--right) 8px var(--left);background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
-  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
   .tab{flex-direction:column;justify-content:center;gap:5px;min-height:56px;padding:0;font-size:max(12px,min(.75rem,3.2vw));line-height:1.2}
 }
-@media (max-width:359px){.tabs{grid-template-columns:repeat(5,minmax(44px,auto))}}
+@media (max-width:430px){.tabs{grid-template-columns:repeat(6,minmax(44px,auto))}}
+@media (max-width:344px){html{scroll-padding-top:180px}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tab{min-height:48px}}
 @media (hover:hover) and (pointer:fine){
   .tab:hover,summary:hover{color:var(--fg)} .btn:hover{background:var(--track)} .row:hover .box:not(:checked){border-color:var(--fg)}
 }
@@ -103,21 +104,23 @@ details[open]::details-content{height:auto;opacity:1}
   <div id="pane" role="tabpanel" tabindex="-1"></div>
 </main>
 <script>
-// Source: Campus Monk's "TCS NQT 2027" slides. Right-hand values are the slides' expected questions.
+// Sources: Campus Monk's "TCS NQT 2027" slides, then its TCS tracking sheet for n16–n18, Advanced and c3–c6. Right-hand values are the slides' expected questions.
 // Ids are saved with the ticks, so never reuse or rename one.
 const SECTIONS=[
   {id:"num",name:"Numerical ability",items:[
-    ["n1","Simplification, BODMAS and number system","1–3"],["n2","Percentage","2–3"],["n3","Simple and compound interest, installments","2–4"],["n4","Profit, loss and discount","2–3"],["n5","Time and work, pipes and cisterns","2–3"],["n6","Ratio and proportion","2–3"],["n7","Ages and partnership","2–3"],["n8","Alligation and mixtures","1–2"],["n9","Average","1–2"],["n10","Data interpretation and set theory","2–3","Advanced"],["n11","Permutation, combination and probability","1","Advanced"],["n12","Time, speed and distance, boats and streams","2–3"],["n13","Mensuration","2–3"],["n14","Statistics","1–2"],["n15","Quadratic equations","2–3"]]},
+    ["n1","Simplification, BODMAS and number system foundation","2–3"],["n2","Percentage","2–3"],["n3","Simple and compound interest, instalments","3–4"],["n4","Profit, loss and discount","2–3"],["n5","Time and work, pipes and cisterns","2–3"],["n6","Ratio and proportion","1–2"],["n7","Ages and partnership","2–3"],["n8","Alligation and mixtures","1–2"],["n9","Average","1–2"],["n10","Data interpretation and set theory","2–3","Venn diagrams"],["n11","Permutation, combination and probability","1–2"],["n12","Time, speed and distance, boats and streams","2–3"],["n13","Mensuration","1–2","3D and 2D"],["n14","Statistics","1–2"],["n15","Quadratic equations","2–3"],["n16","Number system, advanced","1"],["n17","E-books: 500+ assorted questions with video solutions","","Plus the best 250+ TCS previous-year questions"],["n18","Mock test",""]]},
   {id:"rea",name:"Reasoning ability",note:"The three arrangement topics share 5–10 questions, the biggest group.",items:[
-    ["r1","Coding-decoding, alphabet coding, Chinese coding","4–5"],["r2","Distance and direction","1–2"],["r3","Blood relation","2–3"],["r4","Linear and parallel arrangement","5–10 shared"],["r5","Circular arrangement","5–10 shared"],["r6","Floor and other arrangements","5–10 shared"],["r7","Critical reasoning","2–3"],["r8","Syllogism","2–4"],["r9","Number series","2–3"],["r10","Puzzles","2–4","Height comparison and others"],["r11","Data sufficiency","2–3"],["r12","Non-verbal reasoning","3–5","Water image, mirror image, paper folding"],["r13","Clocks, calendar and ranking","0–1"],["r14","E-books: 500+ assorted questions",""],["r15","Mock test",""]]},
+    ["r1","Coding-decoding, alphabet coding and Chinese coding","4–5"],["r2","Distance and direction","1–2"],["r3","Blood relation","2–3"],["r4","Linear and parallel arrangements","5–10 shared","Including new types"],["r5","Circular arrangements","5–10 shared","All types, with direction"],["r6","Miscellaneous arrangements","5–10 shared","Floor, square, rectangle, triangle"],["r7","Critical reasoning","2–3","Arguments and assumptions, agree or disagree"],["r8","Critical reasoning: syllogism","2–4"],["r9","Number series","2–3","All types"],["r10","Puzzles","2–4","Height comparison and other miscellaneous types"],["r11","Data sufficiency","2–3"],["r12","Non-verbal reasoning","3–5","Water image, mirror image, paper folding, next pattern"],["r13","Miscellaneous reasoning","0–1","Clocks, calendar, ranking, eligibility"],["r14","E-books: 500+ assorted questions with video solutions",""],["r15","Mock test",""]]},
+  {id:"adv",name:"Advanced aptitude",note:"Harder questions on topics you already know. You type in the answers (TITA), so there may be no options to pick from.",items:[
+    ["a1","Floor based","","Arrangements and puzzles"],["a2","Square and rectangle based","","Arrangements and puzzles"],["a3","Linear and parallel arrangement","","Arrangements and puzzles"],["a4","Circular arrangement","","Arrangements and puzzles"],["a5","Coding-decoding","","Logical reasoning"],["a6","Data sufficiency","","Logical reasoning"],["a7","Quadratic equations","","Real and imaginary roots"],["a8","Pie chart, bar graph, tabular","","Data interpretation"],["a9","Miscellaneous: radar, chapter based","","Data interpretation"],["a10","Time, speed and distance","","Arithmetic"],["a11","Permutation and combination","","Arithmetic"],["a12","Statistics","","Arithmetic"],["a13","Mensuration","","2D and 3D"],["a14","E-books: 500+ assorted questions with video solutions",""],["a15","Mock test",""]]},
   {id:"ver",name:"Verbal ability, new pattern",items:[
     ["v1","Sentence completion","20","25 seconds each"],["v2","Passage recall","4","Read for 30 seconds, then write from memory for 90"],["v3","Email writing","1","9 minutes"]]},
   {id:"cod",name:"Coding",rules:["Solve the two questions in the given order.","Java runs on version 1.8, so Java 9+ features won’t compile.","Each question has 2 public and 5 private test cases. Marks come from the private ones.","Read the input; hard-coded values are not allowed.","Press Save Code, then Final Submit. Without Final Submit the answer isn’t saved."],items:[
-    ["c1","Easy question, solved inside 35 minutes","1"],["c2","Medium question, solved inside 55 minutes","1"]]}
+    ["c1","Easy question, solved inside 35 minutes","1"],["c2","Medium question, solved inside 55 minutes","1"],["c3","DSA Black Book","","120+ questions"],["c4","Weekly coding quizzes","","40+ questions"],["c5","TCS coding and previous-year questions","","40+ questions"],["c6","Live class previous-year questions","","40+ questions"]]}
 ];
-const OLD=[["o1","Reading comprehension","8–12"],["o2","Fill in the blanks, cloze test","5–7"],["o3","Para jumbles","4–5"],["o4","Informal to formal","2–4"],["o5","Spot the error","5","Vocabulary and grammar"],["o6","Synonyms and antonyms","1–2"],["o7","E-books: assorted questions",""],["o8","Mock test",""]];
-const FACT={num:"20 questions in 25 minutes.",rea:"20 questions in 25 minutes.",ver:"25 questions in 26 minutes.",cod:"2 questions in 90 minutes."};
-const TAB={num:"Numerical",rea:"Reasoning",ver:"Verbal",cod:"Coding",exam:"Exam"}, ORDER=Object.keys(TAB);
+const OLD=[["o1","Reading comprehension, daily","8–12"],["o2","Fill in the blanks, cloze test","5–7"],["o3","Para jumbles","4–5","Type in the answer"],["o4","Informal to formal","2–4"],["o5","Spot the error","5","Vocabulary and grammar: subject-verb agreement, articles, prepositions, tenses"],["o6","Synonyms and antonyms","1–2"],["o7","E-books: assorted questions with video solutions",""],["o8","Mock test",""]];
+const FACT={num:"20 questions in 25 minutes.",rea:"20 questions in 25 minutes.",adv:"14 questions in 25 minutes.",ver:"25 questions in 26 minutes.",cod:"2 questions in 90 minutes."};
+const TAB={num:"Numerical",rea:"Reasoning",adv:"Advanced",ver:"Verbal",cod:"Coding",exam:"Exam"}, ORDER=Object.keys(TAB);
 const PATTERN=[["Numerical ability",20,25],["Reasoning ability",20,25],["Advanced quant and reasoning",14,25],["Verbal ability",25,26],["Coding, easy",1,35],["Coding, medium",1,55],["Total",81,191]];
 
 const KEY="tcs-syllabus-v1", LAST="tcs-section-v1", $=id=>document.getElementById(id), pane=$("pane"), tabs=document.querySelector(".tabs");
@@ -130,19 +133,19 @@ try{const t=localStorage.getItem(LAST); if(ORDER.includes(t)) tab=t;}catch{}
 const count=s=>s.items.filter(i=>done[i[0]]).length;
 const CHEV='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
 const row=([id,name,q,sub])=>`<li><label class="row"><input class="box" type="checkbox" id="${id}"${done[id]?" checked":""}><span>${name}${sub?`<small>${sub}</small>`:""}</span><em>${q}</em></label></li>`;
-const list=items=>`<div class="between muted small" style="padding-bottom:8px"><span>Topic</span><span>Expected questions</span></div><ul class="list">${items.map(row).join("")}</ul>`;
+const list=items=>`<div class="between muted small" style="padding-bottom:8px"><span>Topic</span>${items.some(i=>i[2])?"<span>Expected questions</span>":""}</div><ul class="list">${items.map(row).join("")}</ul>`;
 const fold=(title,html)=>`<details><summary>${title}${CHEV}</summary><div class="in">${html}</div></details>`;
 
 function sectionHTML(s){
   const next=ORDER[ORDER.indexOf(s.id)+1];
   return `<div class="lead"><h2>${s.name.replace(", new pattern","")}</h2><p class="muted"><span id="count"></span> topics done. ${FACT[s.id]}</p>${s.note?`<p class="muted small">${s.note}</p>`:""}</div>
-  ${list(s.items)}${s.rules?`<ul class="rules">${s.rules.map(r=>`<li>${r}</li>`).join("")}</ul>`:""}
+  ${list(s.items)}${s.rules?`<ul class="rules">${s.rules.map(r=>`<li>${r}</li>`).join("")}</ul>`:""}${s.id==="ver"?`<div class="folds">${fold("Old verbal syllabus, not counted",list(OLD))}</div>`:""}
   <div class="next"><button type="button" class="btn" data-next="${next}">Next: ${TAB[next]}</button></div>`;
 }
 const examHTML=()=>`<div class="lead"><h2>Exam details</h2><p class="muted">81 questions in 191 minutes.</p></div>
   <div class="scroll"><table><thead><tr><th>Section</th><th>Questions</th><th>Minutes</th></tr></thead><tbody>${PATTERN.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
   <p class="muted small">Ninja (about 3.7 LPA) needs aptitude. Digital (about 7.5 LPA) adds the first coding question. Prime (9.5 to 11.5 LPA) needs both.</p>
-  <div class="folds">${fold("Move ticks to another device",`<div class="sync"><button type="button" class="btn" id="copy">Copy progress code</button><input type="text" id="code" aria-label="Progress code from your other device" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="load">Add ticks</button></div><p class="muted small" id="syncmsg" role="status">Ticks are saved in this browser. Copy the code on one device, paste it on the other. Ticks are added, never removed.</p>`)}${fold("Old verbal syllabus, not counted",list(OLD))}</div>`;
+  <div class="folds">${fold("Move ticks to another device",`<div class="sync"><button type="button" class="btn" id="copy">Copy progress code</button><input type="text" id="code" aria-label="Progress code from your other device" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="load">Add ticks</button></div><p class="muted small" id="syncmsg" role="status">Ticks are saved in this browser. Copy the code on one device, paste it on the other. Ticks are added, never removed.</p>`)}</div>`;
 
 tabs.insertAdjacentHTML("beforeend",ORDER.map(k=>`<button type="button" class="tab" role="tab" id="tab-${k}" data-tab="${k}" aria-controls="pane">${k==="exam"
   ?'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h7l3 3v11H5zM8 9h4M8 12h4"/></svg>'
