@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
+<title>TCS NQT 2027 Syllabus</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@600&display=swap">
+<style>
+@font-face{font-family:"Inter Fallback";src:local("Arial");ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%;size-adjust:107.4%}
+:root{
+  color-scheme:light dark;
+  --bg:#fbfbfa; --fg:#151515; --muted:#686864; --line:#e7e7e4; --track:#e9e9e6; --accent:#2d5bdb; --good:#1f7a4d;
+  --out:cubic-bezier(0.23,1,0.32,1);
+  --left:max(16px,env(safe-area-inset-left,0px)); --right:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme:dark){:root{--bg:#121212; --fg:#ececea; --muted:#a0a09b; --line:#282826; --track:#2c2c2a; --accent:#7f9dff; --good:#5cc391}}
+*{box-sizing:border-box}
+html{interpolate-size:allow-keywords;scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 "Inter","Inter Fallback",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,ul{margin:0} ul{list-style:none;padding:0}
+h1,h2{font-family:"Geist","Inter Fallback",system-ui,sans-serif;font-weight:600;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:1.05rem;letter-spacing:-.01em} h2{font-size:clamp(2rem,6vw,3rem)}
+p{text-wrap:pretty}
+.muted{color:var(--muted)} .small{font-size:.87rem}
+:is(button,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+
+/* Layout: sections down the side on a computer, along the top on a phone */
+.page{max-width:calc(980px + 32px);margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:72px;align-items:start;padding:max(56px,env(safe-area-inset-top,0px)) var(--right) calc(80px + env(safe-area-inset-bottom,0px)) var(--left)}
+.rail{position:sticky;top:48px;display:flex;flex-direction:column;gap:20px}
+.rail .small{white-space:nowrap}
+#warn:empty{display:none}
+.tabs{position:relative;display:flex;flex-direction:column;gap:2px}
+.hl{position:absolute;left:0;top:0;border-radius:10px;background:var(--track);transition:transform 200ms var(--out)}
+.tab{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:46px;padding:0 12px;border-radius:10px;color:var(--muted);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:color 150ms ease-out}
+.tab[aria-selected=true]{color:var(--fg)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tab svg{width:20px;height:20px;flex:none}
+.ring{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:color-mix(in srgb,var(--muted) 35%,transparent);stroke-width:3}
+.ring circle+circle{stroke:var(--fg);stroke-opacity:min(1,var(--p)*1000);stroke-dasharray:100 200;stroke-dashoffset:calc(100 - 100*var(--p));transition:stroke-dashoffset 240ms var(--out),stroke 240ms ease-out}
+.full .ring circle+circle{stroke:var(--good)}
+#pane{min-height:70vh;min-height:70dvh;outline:none}
+.lead{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+
+/* Topics */
+.list li{border-top:1px solid var(--line)} .list li:last-child{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:14px;align-items:start;min-height:56px;padding:17px 0;font-size:1rem;line-height:1.4;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.row span{overflow-wrap:break-word;transition:color 150ms ease-out}
+.row small{display:block;color:var(--muted);font-size:.87rem}
+.row em{font-style:normal;color:var(--muted);font-size:.87rem;line-height:1.4rem;white-space:nowrap}
+.row:has(:checked) span{color:var(--muted)}
+.box{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:1px 0 0;border:1.5px solid color-mix(in srgb,var(--muted) 80%,transparent);border-radius:6px;display:grid;place-items:center;cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out}
+.box::after{--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.4 4.8 9 10 3.2'/%3E%3C/svg%3E");content:"";width:12px;height:12px;background:var(--bg);-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path 160ms var(--out)}
+.box:checked{background:var(--fg);border-color:var(--fg)} .box:checked::after{clip-path:inset(0)}
+.rules{display:flex;flex-direction:column;gap:8px;margin-top:24px;padding-left:18px;list-style:disc;color:var(--muted);font-size:.9rem}
+.next{display:flex;justify-content:flex-end;margin-top:24px}
+.btn{font:inherit;font-size:.9rem;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform 120ms var(--out)}
+.btn:active{transform:scale(.97)}
+
+/* Exam details */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin-bottom:16px}
+th,td{padding:9px 0 9px 16px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:500;color:var(--muted);font-size:.87rem} tr:last-child td{font-weight:600;border:0}
+.folds{margin-top:28px;border-top:1px solid var(--line)} details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;cursor:pointer;list-style:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary svg{width:16px;height:16px;flex:none;color:var(--muted);transition:transform 220ms var(--out)} details[open]>summary svg{transform:rotate(180deg)}
+details::details-content{height:0;overflow:clip;opacity:0;transition:height 220ms var(--out),opacity 180ms ease-out,content-visibility 220ms allow-discrete}
+details[open]::details-content{height:auto;opacity:1}
+.in{padding:4px 3px 20px;display:flex;flex-direction:column;gap:12px}
+.sync{display:flex;flex-wrap:wrap;gap:8px}
+.sync input{flex:1 1 200px;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:3}
+
+@media (max-width:760px){
+  html{scroll-padding-top:130px}
+  .page{display:block;padding-top:max(10px,env(safe-area-inset-top,0px))}
+  .rail{top:0;gap:8px;margin:0 calc(-1*var(--right)) 28px calc(-1*var(--left));padding:max(10px,env(safe-area-inset-top,0px)) var(--right) 8px var(--left);background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+  .tab{flex-direction:column;justify-content:center;gap:5px;min-height:56px;padding:0;font-size:max(12px,min(.75rem,3.2vw));line-height:1.2}
+}
+@media (max-width:359px){.tabs{grid-template-columns:repeat(5,minmax(44px,auto))}}
+@media (hover:hover) and (pointer:fine){
+  .tab:hover,summary:hover{color:var(--fg)} .btn:hover{background:var(--track)} .row:hover .box:not(:checked){border-color:var(--fg)}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn:active{transform:none;opacity:.7}
+  .hl,.box::after,summary svg,.ring circle+circle{transition-duration:0s}
+  details::details-content{transition:opacity 150ms ease-out,content-visibility 150ms allow-discrete}
+}
+</style>
+<main class="page">
+  <div class="rail">
+    <div class="between"><h1>TCS NQT 2027</h1><span class="muted small" id="total"></span></div>
+    <p class="small" id="warn" role="alert"></p>
+    <div class="tabs" role="tablist" aria-label="Sections"><span class="hl" id="hl" aria-hidden="true"></span></div>
+  </div>
+  <div id="pane" role="tabpanel" tabindex="-1"></div>
+</main>
+<script>
+// Source: Campus Monk's "TCS NQT 2027" slides. Right-hand values are the slides' expected questions.
+// Ids are saved with the ticks, so never reuse or rename one.
+const SECTIONS=[
+  {id:"num",name:"Numerical ability",items:[
+    ["n1","Simplification, BODMAS and number system","1–3"],["n2","Percentage","2–3"],["n3","Simple and compound interest, installments","2–4"],["n4","Profit, loss and discount","2–3"],["n5","Time and work, pipes and cisterns","2–3"],["n6","Ratio and proportion","2–3"],["n7","Ages and partnership","2–3"],["n8","Alligation and mixtures","1–2"],["n9","Average","1–2"],["n10","Data interpretation and set theory","2–3","Advanced"],["n11","Permutation, combination and probability","1","Advanced"],["n12","Time, speed and distance, boats and streams","2–3"],["n13","Mensuration","2–3"],["n14","Statistics","1–2"],["n15","Quadratic equations","2–3"]]},
+  {id:"rea",name:"Reasoning ability",note:"The three arrangement topics share 5–10 questions, the biggest group.",items:[
+    ["r1","Coding-decoding, alphabet coding, Chinese coding","4–5"],["r2","Distance and direction","1–2"],["r3","Blood relation","2–3"],["r4","Linear and parallel arrangement","5–10 shared"],["r5","Circular arrangement","5–10 shared"],["r6","Floor and other arrangements","5–10 shared"],["r7","Critical reasoning","2–3"],["r8","Syllogism","2–4"],["r9","Number series","2–3"],["r10","Puzzles","2–4","Height comparison and others"],["r11","Data sufficiency","2–3"],["r12","Non-verbal reasoning","3–5","Water image, mirror image, paper folding"],["r13","Clocks, calendar and ranking","0–1"],["r14","E-books: 500+ assorted questions",""],["r15","Mock test",""]]},
+  {id:"ver",name:"Verbal ability, new pattern",items:[
+    ["v1","Sentence completion","20","25 seconds each"],["v2","Passage recall","4","Read for 30 seconds, then write from memory for 90"],["v3","Email writing","1","9 minutes"]]},
+  {id:"cod",name:"Coding",rules:["Solve the two questions in the given order.","Java runs on version 1.8, so Java 9+ features won’t compile.","Each question has 2 public and 5 private test cases. Marks come from the private ones.","Read the input; hard-coded values are not allowed.","Press Save Code, then Final Submit. Without Final Submit the answer isn’t saved."],items:[
+    ["c1","Easy question, solved inside 35 minutes","1"],["c2","Medium question, solved inside 55 minutes","1"]]}
+];
+const OLD=[["o1","Reading comprehension","8–12"],["o2","Fill in the blanks, cloze test","5–7"],["o3","Para jumbles","4–5"],["o4","Informal to formal","2–4"],["o5","Spot the error","5","Vocabulary and grammar"],["o6","Synonyms and antonyms","1–2"],["o7","E-books: assorted questions",""],["o8","Mock test",""]];
+const FACT={num:"20 questions in 25 minutes.",rea:"20 questions in 25 minutes.",ver:"25 questions in 26 minutes.",cod:"2 questions in 90 minutes."};
+const TAB={num:"Numerical",rea:"Reasoning",ver:"Verbal",cod:"Coding",exam:"Exam"}, ORDER=Object.keys(TAB);
+const PATTERN=[["Numerical ability",20,25],["Reasoning ability",20,25],["Advanced quant and reasoning",14,25],["Verbal ability",25,26],["Coding, easy",1,35],["Coding, medium",1,55],["Total",81,191]];
+
+const KEY="tcs-syllabus-v1", LAST="tcs-section-v1", $=id=>document.getElementById(id), pane=$("pane"), tabs=document.querySelector(".tabs");
+const TOPICS=SECTIONS.flatMap(s=>s.items.map(i=>i[0])), IDS=new Set([...TOPICS,...OLD.map(o=>o[0])]);
+const isObj=d=>d&&typeof d==="object"&&!Array.isArray(d);
+const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return isObj(d)?d:{}}catch{return {}}};
+let done=read(), blocked=false, tab="num";
+try{const t=localStorage.getItem(LAST); if(ORDER.includes(t)) tab=t;}catch{}
+
+const count=s=>s.items.filter(i=>done[i[0]]).length;
+const CHEV='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
+const row=([id,name,q,sub])=>`<li><label class="row"><input class="box" type="checkbox" id="${id}"${done[id]?" checked":""}><span>${name}${sub?`<small>${sub}</small>`:""}</span><em>${q}</em></label></li>`;
+const list=items=>`<div class="between muted small" style="padding-bottom:8px"><span>Topic</span><span>Expected questions</span></div><ul class="list">${items.map(row).join("")}</ul>`;
+const fold=(title,html)=>`<details><summary>${title}${CHEV}</summary><div class="in">${html}</div></details>`;
+
+function sectionHTML(s){
+  const next=ORDER[ORDER.indexOf(s.id)+1];
+  return `<div class="lead"><h2>${s.name.replace(", new pattern","")}</h2><p class="muted"><span id="count"></span> topics done. ${FACT[s.id]}</p>${s.note?`<p class="muted small">${s.note}</p>`:""}</div>
+  ${list(s.items)}${s.rules?`<ul class="rules">${s.rules.map(r=>`<li>${r}</li>`).join("")}</ul>`:""}
+  <div class="next"><button type="button" class="btn" data-next="${next}">Next: ${TAB[next]}</button></div>`;
+}
+const examHTML=()=>`<div class="lead"><h2>Exam details</h2><p class="muted">81 questions in 191 minutes.</p></div>
+  <div class="scroll"><table><thead><tr><th>Section</th><th>Questions</th><th>Minutes</th></tr></thead><tbody>${PATTERN.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted small">Ninja (about 3.7 LPA) needs aptitude. Digital (about 7.5 LPA) adds the first coding question. Prime (9.5 to 11.5 LPA) needs both.</p>
+  <div class="folds">${fold("Move ticks to another device",`<div class="sync"><button type="button" class="btn" id="copy">Copy progress code</button><input type="text" id="code" aria-label="Progress code from your other device" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="load">Add ticks</button></div><p class="muted small" id="syncmsg" role="status">Ticks are saved in this browser. Copy the code on one device, paste it on the other. Ticks are added, never removed.</p>`)}${fold("Old verbal syllabus, not counted",list(OLD))}</div>`;
+
+tabs.insertAdjacentHTML("beforeend",ORDER.map(k=>`<button type="button" class="tab" role="tab" id="tab-${k}" data-tab="${k}" aria-controls="pane">${k==="exam"
+  ?'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h7l3 3v11H5zM8 9h4M8 12h4"/></svg>'
+  :'<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100" style="--p:0"/></svg>'}<span>${TAB[k]}</span></button>`).join(""));
+
+// Rings and counts follow the ticks. The rings grow by CSS transition, so a quick untick turns them around midway.
+function paint(){
+  for(const s of SECTIONS){const n=count(s), t=$("tab-"+s.id);
+    t.querySelector("circle+circle").style.setProperty("--p",n/s.items.length);
+    t.classList.toggle("full",n===s.items.length);
+    t.setAttribute("aria-label",`${TAB[s.id]}, ${n} of ${s.items.length} done`);
+    if(tab===s.id) $("count").textContent=`${n} of ${s.items.length}`;}
+  $("total").textContent=`${TOPICS.filter(i=>done[i]).length} of ${TOPICS.length} done`;
+  pane.querySelectorAll("input[type=checkbox]").forEach(i=>{i.checked=!!done[i.id]});
+}
+function mark(slide){
+  const b=$("tab-"+tab), h=$("hl");
+  tabs.querySelectorAll(".tab").forEach(t=>{const on=t===b; t.setAttribute("aria-selected",on); t.tabIndex=on?0:-1;});
+  pane.setAttribute("aria-labelledby",b.id);
+  if(!slide) h.style.transition="none";
+  h.style.width=b.offsetWidth+"px"; h.style.height=b.offsetHeight+"px"; h.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+  if(!slide){h.offsetWidth; h.style.transition="";}
+}
+function show(){const s=SECTIONS.find(x=>x.id===tab); pane.innerHTML=s?sectionHTML(s):examHTML(); paint();}
+function go(k){
+  if(k===tab) return; tab=k; try{localStorage.setItem(LAST,k);}catch{}
+  show(); mark(true); scrollTo(0,0);
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(done)); blocked=false;}catch{blocked=true;}
+  $("warn").textContent=blocked?"Couldn’t save. This browser is blocking storage.":"";
+}
+// Finishing a whole section is rare, so it alone gets a small burst.
+function burst(el){
+  document.querySelectorAll(".spark").forEach(p=>p.remove());
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const r=el.getBoundingClientRect(), x=r.left+r.width/2-3, y=r.top+r.height/2-3, ink=["var(--good)","var(--accent)","var(--fg)"];
+  for(let i=0;i<14;i++){
+    const p=document.createElement("i"), a=i/14*Math.PI*2, d=34+i%3*16, dx=Math.cos(a)*d, dy=Math.sin(a)*d;
+    p.className="spark"; p.style.cssText=`left:${x}px;top:${y}px;background:${ink[i%3]}`; document.body.append(p);
+    p.animate([{transform:"scale(.5)",opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.6},{transform:`translate(${dx*1.15}px,${dy*1.15+10}px) scale(.4)`,opacity:0}],{duration:700,easing:"cubic-bezier(0.23,1,0.32,1)"}).onfinish=()=>p.remove();
+  }
+}
+pane.addEventListener("change",e=>{
+  const {id,type,checked}=e.target; if(type!=="checkbox") return;
+  if(!blocked) done=read(); // another tab may have changed the ticks
+  if(checked) done[id]=new Date().toLocaleDateString("en-CA"); else delete done[id];
+  save(); paint();
+  const s=SECTIONS.find(x=>x.id===tab);
+  if(s&&checked&&count(s)===s.items.length) burst($("tab-"+s.id).querySelector(".ring"));
+});
+tabs.addEventListener("click",e=>{const t=e.target.closest("[data-tab]"); if(t) go(t.dataset.tab);});
+tabs.addEventListener("keydown",e=>{
+  const i=ORDER.indexOf(tab), n={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:ORDER.length-1}[e.key];
+  if(n===undefined||e.ctrlKey||e.metaKey||e.altKey) return;
+  e.preventDefault(); go(ORDER[(n+ORDER.length)%ORDER.length]); $("tab-"+tab).focus({preventScroll:true});
+});
+pane.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.next){go(b.dataset.next); pane.focus({preventScroll:true});}
+  else if(b.id==="copy") copy(); else if(b.id==="load") addTicks();
+});
+pane.addEventListener("keydown",e=>{if(e.target.id==="code"&&e.key==="Enter") addTicks();});
+
+// Progress code: the ticks as text, for moving between devices. Merged, never removed.
+async function copy(){
+  const code="TCS1:"+btoa(JSON.stringify(Object.fromEntries(Object.entries(done).filter(([k])=>IDS.has(k)))));
+  let ok=true; try{await navigator.clipboard.writeText(code);}catch{ok=false;}
+  const box=$("code"); if(!box) return; // they moved to another section meanwhile
+  if(!ok){box.value=code; box.select();}
+  $("syncmsg").textContent=ok?"Copied. Paste it on your other device and press Add ticks.":"Couldn’t copy automatically. The code is in the box: copy it from there.";
+}
+function addTicks(){
+  const t=$("code").value.trim(), say=m=>{$("syncmsg").textContent=m;}; let got=null;
+  if(!t) return say("Paste a progress code in the box first.");
+  try{got=JSON.parse(atob(/^TCS1:([A-Za-z0-9+/=]+)$/.exec(t)[1]));}catch{}
+  if(!isObj(got)) return say(t.startsWith("PT1:")?"That code is from the /prep tracker. Use one copied from this page.":"That isn’t a progress code. Copy it again from your other device.");
+  if(!blocked) done=read();
+  let n=0;
+  for(const [k,v] of Object.entries(got)) if(IDS.has(k)&&typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)&&!done[k]){done[k]=v;n++;}
+  if(n){save();paint();} $("code").value="";
+  say(n?`Added ${n} tick${n===1?"":"s"}.`:"Nothing new: this device already has all those ticks.");
+}
+addEventListener("storage",e=>{if(e.key===KEY||e.key===null){done=read();paint();}});
+new ResizeObserver(()=>mark(false)).observe(tabs);
+
+// Nothing moves on load.
+tabs.querySelectorAll("circle+circle").forEach(c=>{c.style.transition="none"});
+show(); mark(false);
+tabs.querySelectorAll("circle+circle").forEach(c=>{getComputedStyle(c).strokeDashoffset; c.style.transition="";});
+</script>
+</html>
