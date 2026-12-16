@@ -5,7 +5,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f2">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
 <title>Placement Prep Plan</title>
-<meta name="claude:search" content="A personal placement-prep tracker with tick-off tasks for a DSA sprint, Spring Boot, a project, TCS NQT aptitude, Core CS and a stock market course. Two designs to pick from: a quiet single page, or one chosen view such as today, a task board, a week plan, a timeline of every subject or a study streak calendar. Shows hours needed per day and projected finish dates. Also a study planner or exam countdown.">
+<meta name="claude:search" content="A personal placement-prep tracker with tick-off tasks for a DSA sprint, Spring Boot, a project, TCS NQT aptitude, Core CS and a stock market course. Three designs to pick from: a simple page with one finish date that updates daily, a quiet single page, or one chosen view such as today, a task board, a week plan, a timeline of every subject or a study streak calendar. Shows hours needed per day and projected finish dates. Also a study planner or exam countdown.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap">
 <style>
@@ -15,12 +15,12 @@
 :root{color-scheme:light dark}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{margin:0}
-body[data-design=classic] #views,body[data-design=views] #classic{display:none}
+body:not([data-design=simple]) #simple,body:not([data-design=classic]) #classic,body:not([data-design=views]) #views{display:none}
 
 /* Settings button: same quiet text button in both headers, 44px tall without taking 44px of layout */
-:is(#classic,#views) .setbtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px;color:var(--muted);font-size:.85rem;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap}
-:is(#classic,#views) .setbtn:focus-visible{outline:2px solid var(--pt,var(--accent));outline-offset:2px;border-radius:4px}
-@media (hover:hover) and (pointer:fine){:is(#classic,#views) .setbtn:hover{color:var(--ink,var(--fg))}}
+:is(#simple,#classic,#views) .setbtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px;color:var(--muted);font-size:.85rem;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap}
+:is(#simple,#classic,#views) .setbtn:focus-visible{outline:2px solid var(--pt,var(--accent));outline-offset:2px;border-radius:4px}
+@media (hover:hover) and (pointer:fine){:is(#simple,#classic,#views) .setbtn:hover{color:var(--ink,var(--fg))}}
 
 /* Design chooser / settings */
 body[data-design] #design{width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:0;border-radius:18px;padding:0;background:var(--card,var(--bg));color:inherit;font:inherit;box-shadow:0 24px 80px rgba(0,0,0,.25)}
@@ -29,7 +29,7 @@ body[data-design] #design .dz{display:flex;flex-direction:column;gap:20px;paddin
 body[data-design] #design .dz-head{display:flex;flex-direction:column;gap:6px}
 body[data-design] #design .dz h2{font-size:1.3rem;font-weight:600;line-height:1.2;margin:0}
 body[data-design] #design .dz-sub{color:var(--muted);font-size:.9rem;margin:0}
-body[data-design] #design .dz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body[data-design] #design .dz-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media (max-width:480px){body[data-design] #design .dz-opts{grid-template-columns:1fr}}
 body[data-design] #design .dz-opt{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body[data-design] #design .dz-opt:has(:checked){box-shadow:inset 0 0 0 2px var(--pt,var(--accent))}
@@ -74,7 +74,7 @@ body[data-design] #design:not([open])::backdrop{opacity:0}
 /* "Open Views on": only while Views is the selected card; fades in when it appears */
 body[data-design] #design .dz-start{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;transition:opacity 150ms cubic-bezier(0.23,1,0.32,1),display 150ms allow-discrete}
 @starting-style{body[data-design] #design .dz-start{opacity:0}}
-body[data-design] #design:has(.dz-opt input[value=classic]:checked) .dz-start{display:none;opacity:0}
+body[data-design] #design:not(:has(.dz-opt input[value=views]:checked)) .dz-start{display:none;opacity:0}
 body[data-design] #design .dz-start legend{padding:0;margin-bottom:8px;font-size:.85rem;color:var(--muted)}
 body[data-design] #design .dz-seg{display:flex;flex-wrap:wrap;gap:6px}
 body[data-design] #design .dz-seg label{position:relative;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -408,8 +408,72 @@ body[data-design=views] .sync input{flex:1 1 220px;min-height:44px;font:inherit;
 body[data-design=views] .sync .note{margin-top:8px}
 
 body[data-design=views] .top .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* ---- Simple design: one finish date, today's tasks, how the date moved ---- */
+body[data-design=simple]{
+  --bg:#fbfbfa; --fg:#151515; --muted:#686864; --line:#e7e7e4; --track:#e9e9e6; --accent:#2d5bdb; --good:#1f7a4d; --bad:#b83a2c;
+  margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 "Inter","Inter Fallback",system-ui,sans-serif; font-variant-numeric:tabular-nums;
+}
+@media (prefers-color-scheme:dark){body[data-design=simple]{--bg:#121212; --fg:#ececea; --muted:#a0a09b; --line:#282826; --track:#2c2c2a; --accent:#7f9dff; --good:#5cc391; --bad:#ef7b6e}}
+#simple,#simple *{box-sizing:border-box}
+#simple{max-width:592px;margin:0 auto;display:flex;flex-direction:column;gap:48px;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(80px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#simple :is(h1,h2,p,ul){margin:0} #simple ul{list-style:none;padding:0}
+#simple .muted{color:var(--muted)} #simple .small{font-size:.88rem} #simple .good{color:var(--good)} #simple .bad{color:var(--bad)}
+#simple .split{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+#simple .hero{display:flex;flex-direction:column;gap:10px}
+#simple .hero .split{margin-bottom:32px;align-items:center}
+#simple h1{font:500 1rem/1.4 "Inter","Inter Fallback",system-ui,sans-serif;color:var(--muted)}
+#simple h1 b{display:block;margin-top:4px;font:600 clamp(2.6rem,11vw,4.5rem)/1.05 "Geist","Geist Fallback",system-ui,sans-serif;letter-spacing:-.04em;color:var(--fg)}
+#simple h2{font-size:1.05rem;font-weight:600}
+#simple .now{display:flex;flex-direction:column;gap:12px}
+#simple .bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+#simple .bar i{display:block;height:100%;border-radius:3px;background:var(--fg);transform-origin:left center}
+#simple .bar i.met{background:var(--good)}
+#simple li{border-bottom:1px solid var(--line)}
+#simple .row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:14px;align-items:start;min-height:56px;padding:14px 0;line-height:1.4;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#simple .row span{overflow-wrap:break-word} #simple .row small{display:block;color:var(--muted);font-size:.85rem}
+#simple .row em{font-style:normal;color:var(--muted);font-size:.88rem;line-height:1.4rem;white-space:nowrap}
+#simple .row:has(:checked) span{color:var(--muted)}
+#simple .row input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--fg);cursor:pointer}
+#simple table{width:100%;border-collapse:collapse;font-size:.93rem}
+#simple :is(th,td){padding:10px 0 10px 12px;text-align:right;border-bottom:1px solid var(--line)} #simple :is(th,td):first-child{text-align:left;padding-left:0}
+#simple th{font-weight:500;color:var(--muted);font-size:.85rem}
+#simple .more{border-top:1px solid var(--line)}
+#simple details{border-bottom:1px solid var(--line)} #simple details details:last-child{border:0}
+#simple summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;cursor:pointer;list-style:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#simple summary::-webkit-details-marker{display:none}
+#simple summary::after{content:"+";color:var(--muted)} #simple details[open]>summary::after{content:"−"}
+#simple summary span{margin-left:auto}
+#simple .sub{padding-left:16px;border-top:1px solid var(--line)} #simple .sub li:last-child{border:0}
+#simple .in{display:flex;flex-direction:column;gap:12px;padding:0 3px 20px}
+#simple .row2{display:flex;flex-wrap:wrap;gap:8px}
+#simple .row2 input{flex:1 1 200px;min-width:0;min-height:44px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+#simple .row2 button{font:inherit;font-size:.9rem;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);cursor:pointer;touch-action:manipulation;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}
+#simple .row2 button:active{transform:scale(.97)}
+#simple :is(summary,input,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (hover:hover) and (pointer:fine){#simple .row2 button:hover{background:var(--track)}}
+@media (prefers-reduced-motion:reduce){#simple .row2 button:active{transform:none;opacity:.7}}
+/* chooser sketch */
+body[data-design] #design .dz-simple{grid-template-rows:10px 30px 6px 1fr;padding-inline:18%}
+body[data-design] #design .dz-simple i:first-child{width:45%} body[data-design] #design .dz-simple i:nth-child(2){background:var(--muted);opacity:.5}
 </style>
-<body data-design="classic">
+<body data-design="simple">
+<main id="simple">
+  <div class="hero">
+    <div class="split"><span class="muted small" id="s-date"></span><button class="setbtn" data-settings>Settings</button></div>
+    <h1 id="s-eta"></h1>
+    <p id="s-why"></p>
+  </div>
+  <section class="now" id="s-now"></section>
+  <section id="s-hist" hidden></section>
+  <div class="more">
+    <details data-k="all"><summary>All tasks</summary><div id="s-all"></div></details>
+    <details data-k="how"><summary>How the date is worked out</summary><div class="in small muted" id="s-how"></div></details>
+    <details data-k="sync" class="sync"><summary>Move ticks to your other copy</summary><div class="in">
+      <div class="row2"><button type="button" data-copycode>Copy progress code</button><input type="text" aria-label="Progress code from your other copy" placeholder="Paste a code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" data-loadcode>Add ticks</button></div>
+      <p class="muted small" data-syncmsg role="status">Copy the code in one copy, paste it in the other. Ticks are added, never removed.</p>
+      <p class="muted small" data-savestate></p></div></details>
+  </div>
+</main>
 <div class="wrap" id="classic">
   <header>
     <div class="hrow"><span class="muted small" id="dateline"></span><button class="setbtn" data-settings>Settings</button></div>
@@ -485,9 +549,15 @@ body[data-design=views] .top .hrow{display:flex;justify-content:space-between;al
   <form method="dialog" class="dz">
     <div class="dz-head">
       <h2 id="design-title">Pick a design</h2>
-      <p class="dz-sub" id="design-sub">Both show the same plan and the same ticks. You can switch any time from Settings.</p>
+      <p class="dz-sub" id="design-sub">They all show the same plan and the same ticks. You can switch any time from Settings.</p>
     </div>
     <div class="dz-opts" role="radiogroup" aria-labelledby="design-title">
+      <label class="dz-opt">
+        <input type="radio" name="design" value="simple">
+        <span class="dz-pic dz-simple" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <b>Simple</b>
+        <span class="dz-desc">Your finish date, today’s tasks, and how the date moved.</span>
+      </label>
       <label class="dz-opt">
         <input type="radio" name="design" value="classic">
         <span class="dz-pic dz-classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -893,21 +963,81 @@ tracksEl.addEventListener("click",e=>{
  document.querySelectorAll(".tt tbody tr").forEach(r=>[...r.cells].forEach((c,k)=>{c.dataset.l=heads[k]||"";}));}
 
 
-// ---- which design: Classic (one page) or Views (tabs). Chosen on the first visit, changed from Settings. ----
-const DESIGNS=["classic","views"];
+// ---- Simple design: one finish date for the whole plan ----
+// Date = hours left ÷ hours a day. Hours a day is the last 14 days' average; days before the plan began count as planned days,
+// so the first two weeks start from the plan and move to the real pace.
+const simpleEl=document.getElementById("simple"), S0=D("2026-12-16"), WINDOW=14, SORDER=["dsa","apt","sb","proj","stock","cs"], openS=new Set();
+const doneOn=i=>state.done[i.id]?D(state.done[i.id]):null;
+const sumH=f=>allItems().reduce((n,{i})=>f(doneOn(i))?n+i.h:n,0);
+const leftAt=d=>sumH(x=>!x||x>=d);                         // hours left when day d began
+const didOn=d=>sumH(x=>x&&+x===+d);
+const PLAN_DAYS=diff(S0,PLAN_END)+1;
+const planPace=()=>leftAt(S0)/PLAN_DAYS;
+function paceAt(d){let n=0;for(let k=1;k<=WINDOW;k++){const x=addD(d,-k);n+=x<S0?planPace():didOn(x);}return n/WINDOW;}
+// Finish date as seen on day d, given the hours ticked that day. Beating the day's pace brings it closer at once.
+function etaAt(d,did){
+  const left=leftAt(d), pace=paceAt(d); if(left-did<=0.01) return d; if(pace<0.25) return null;
+  return addD(d,Math.ceil((left-Math.max(did,pace))/pace-1e-6));
+}
+const longDate=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:d.getFullYear()===PLAN_END.getFullYear()?undefined:"numeric"});
+const days=n=>`${n} day${n===1?"":"s"}`;
+function todayPicks(pace){
+  // Chosen as the day began, so the list stays put while you tick it.
+  const now=state.done, key=ymd(today); let lists;
+  try{state.done=Object.fromEntries(Object.entries(now).filter(([,v])=>v!==key)); lists=SORDER.map(k=>[byId[k],calc(byId[k]).todo.slice()]).filter(x=>x[1].length);}finally{state.done=now;}
+  const out=[]; let h=0;
+  while(h<pace-0.01&&lists.some(l=>l[1].length)) for(const [t,q] of lists){ if(h>=pace-0.01) break; const i=q.shift(); if(i){out.push({t,i});h+=i.h;} }
+  for(const x of allItems()) if(now[x.i.id]===key&&!out.some(o=>o.i===x.i)) out.push(x);
+  return out;
+}
+const sRow=(t,i,where)=>`<li><label class="row"><input type="checkbox" data-sid="${i.id}" data-w="${where}"${state.done[i.id]?" checked":""}><span>${esc(i.label)}${where==="now"?`<small>${esc(short(t))}${i.h>4.5?`, ${Math.ceil(i.h/t.budget-.01)} days’ work`:""}</small>`:""}</span><em>${where==="all"&&state.done[i.id]?fmt(doneOn(i)):h1(i.h)+" h"}</em></label></li>`;
+function renderSimple(){
+  const $=id=>document.getElementById(id), did=didOn(today), pace=paceAt(today), eta=etaAt(today,did), allDone=leftAt(today)-did<=0.01;
+  $("s-date").textContent=today.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+  if(allDone){$("s-eta").innerHTML="Placement prep<b>Finished</b>"; $("s-why").textContent="Every task is ticked.";}
+  else if(!eta){$("s-eta").innerHTML="You’ll finish on<b>No date yet</b>"; $("s-why").textContent="Almost nothing was ticked in the last 14 days. Finish a task to get a date again.";}
+  else{
+    const late=diff(PLAN_END,eta), y=addD(today,-1), before=y>=S0?etaAt(y,0):null, start=etaAt(today,0), moved=before&&start?diff(before,start):0;
+    $("s-eta").innerHTML=`You’ll finish on<b>${longDate(eta)}</b>`;
+    $("s-why").innerHTML=(late>0?`<span class="bad">${days(late)} later than planned.</span>`:late<0?`<span class="good">${days(-late)} earlier than planned.</span>`:`<span class="good">On plan.</span>`)
+      +(y>=S0?` <span class="muted">Yesterday you did ${h1(didOn(y))} h${moved>0?`, which moved it ${days(moved)} later`:moved<0?`, which moved it ${days(-moved)} earlier`:", and the date held"}.</span>`:"");
+  }
+  const goal=Math.min(Math.max(planPace(),0.5),Math.max(leftAt(today),0.5)), picks=allDone&&!did?[]:todayPicks(goal);
+  $("s-now").hidden=!picks.length;
+  $("s-now").innerHTML=`<div class="split"><h2>Today</h2><span class="muted small">${h1(did)} of ${h1(goal)} h done</span></div><div class="bar" data-t="simple-today"><i class="${did>=goal-0.01?"met":""}" style="width:${Math.min(did/goal,1)*100}%"></i></div><ul>${picks.map(({t,i})=>sRow(t,i,"now")).join("")}</ul>`;
+  const rows=[]; for(let k=0;k<7;k++){const d=addD(today,-k); if(d<S0) break; const e=k?etaAt(addD(d,1),0):eta; rows.push(`<tr><td>${k===0?"Today":k===1?"Yesterday":d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</td><td>${h1(didOn(d))} h</td><td>${e?fmt(e):"–"}</td></tr>`);}
+  $("s-hist").hidden=rows.length<2;
+  $("s-hist").innerHTML=`<h2 style="margin-bottom:8px">How the date moved</h2><table><thead><tr><th>Day</th><th>Done</th><th>Finish date</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  $("s-all").innerHTML=SORDER.map(k=>{const t=byId[k], left=t.items.reduce((n,i)=>state.done[i.id]?n:n+i.h,0); return `<details data-k="${k}"${openS.has(k)?" open":""}><summary>${esc(short(t))}<span class="muted small">${left?h1(left)+" h left":"Done"}</span></summary><ul class="sub">${t.items.map(i=>sRow(t,i,"all")).join("")}</ul></details>`;}).join("");
+  $("s-how").innerHTML=`<p>${h1(leftAt(today)-did)} hours left, at ${h1(pace)} hours a day.</p><p>The hours a day are your average over the last 14 days. Days before 16 December count as planned days (${h1(planPace())} h), so the date starts from the plan and moves to your real pace.</p><p>The plan finishes on ${longDate(PLAN_END)}. A task counts on the day you tick it.</p>`;
+}
+simpleEl.addEventListener("change",e=>{
+  const i=e.target; if(!i.matches("input[data-sid]")) return;
+  const y=i.getBoundingClientRect().top, bw=barWidths(); tick(i.dataset.sid,i.checked); render(); save(); growBars(bw);
+  const n=simpleEl.querySelector(`input[data-sid="${i.dataset.sid}"][data-w="${i.dataset.w}"]`);
+  if(n){window.scrollBy(0,n.getBoundingClientRect().top-y); n.focus({preventScroll:true});}
+});
+simpleEl.addEventListener("toggle",e=>{const d=e.target; if(d.matches("#s-all details")) d.open?openS.add(d.dataset.k):openS.delete(d.dataset.k);},true);
+simpleEl.addEventListener("click",e=>{const s=e.target.closest("summary"); if(!s||s.parentElement.open) return;
+  [...s.parentElement.children].slice(1).forEach(el=>el.animate([{opacity:0},{opacity:1}],{duration:180,easing:EASE}));});
+// Left open overnight: start the new day when you come back to it.
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ymd(new Date())!==ymd(today)) location.reload();});
+
+// ---- which design: Simple, Classic (one page) or Views. Chosen on the first visit, changed from Settings. ----
+const DESIGNS=["simple","classic","views"];
 // The one view the Views design shows, chosen with the design.
 const startOf=()=>VIEWS.some(v=>v[0]===state.startView)?state.startView:"today";
 function render(){
-  const d=DESIGNS.includes(state.design)?state.design:"classic";
+  const d=DESIGNS.includes(state.design)?state.design:"simple";
   document.body.dataset.design=d;
-  d==="views"?renderViews():renderClassic();
+  d==="views"?renderViews():d==="classic"?renderClassic():renderSimple();
 }
 const designEl=document.getElementById("design");
 function openDesign(welcome){
   designEl.classList.toggle("welcome",welcome);
   document.getElementById("design-title").textContent=welcome?"Pick a design":"Design";
-  document.getElementById("design-sub").textContent=welcome?"Both show the same plan and the same ticks. You can switch any time from Settings.":"Both show the same plan and the same ticks.";
-  const cur=DESIGNS.includes(state.design)?state.design:"classic";
+  document.getElementById("design-sub").textContent=welcome?"They all show the same plan and the same ticks. You can switch any time from Settings.":"They all show the same plan and the same ticks.";
+  const cur=DESIGNS.includes(state.design)?state.design:"simple";
   designEl.querySelector(`.dz-opt input[value="${cur}"]`).checked=true;
   designEl.querySelector(`.dz-seg input[value="${startOf()}"]`).checked=true;
   designEl.showModal();
@@ -915,7 +1045,7 @@ function openDesign(welcome){
 }
 // Apply the choice the moment it's made (not on the dialog's close event, which can arrive late).
 function applyDesign(){
-  const pick=designEl.querySelector(".dz-opt input:checked")?.value||"classic";
+  const pick=designEl.querySelector(".dz-opt input:checked")?.value||"simple";
   const start=pick==="views"?designEl.querySelector(".dz-seg input:checked")?.value:state.startView;
   designEl.close();
   const startChanged=pick==="views"&&start!==state.startView;

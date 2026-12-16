@@ -22,9 +22,13 @@ Rules for `prep/index.html`. Each one comes from a choice the owner made; *infer
 
 ## Layout
 
-- **A redesign never replaces the existing design. It ships as another choice: the first visit asks which design to use, and Settings (the button in every design's header) switches it later. Today there are two: Classic (one page) and Views (tabs). The choice is saved with the ticks.**
+- **A redesign never replaces the existing design. It ships as another choice: the first visit asks which design to use, and Settings (the button in every design's header) switches it later. Today there are three: Simple (preselected), Classic (one page) and Views (one chosen view). The choice is saved with the ticks.**
   Why (*inferred*): the owner wants the original kept for anyone who prefers it.
   <!-- 2026-12-15: "keep the default design also, when a user first visits the website, ask him to select a design, which can later be changed from settings" -->
+
+- **Simple answers one question: "when will I finish?" It shows one finish date, today's tasks and how the date moved each day. Everything else stays folded; don't add numbers, charts or per-subject dates to it.**
+  Why: the owner found the other designs cluttered, unfocused and confusing.
+  <!-- 2026-12-16: "i need a simple way of tracking so i can know my eta daily" -->
 
 - **Choosing Views also asks which single view to show ("Show": Today, Board, Week, Timeline, Streak, Plan), in the same first-visit box. The page has no tab bar and no other way to switch views; only Settings changes it. Any new view is added to that list.**
   Why (*inferred*): the view is a setting the visitor picks once, not navigation on the page.
