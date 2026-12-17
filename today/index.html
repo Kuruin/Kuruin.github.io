@@ -86,10 +86,11 @@ const days=n=>`${n} day${n===1?"":"s"}`;
 const CHEV=document.querySelector("summary svg").outerHTML;
 const isNow=b=>!b.done&&waiting()<=0&&P.isNow(b,new Date());
 const plan=g=>{const n=P.gap(P.planned[g.id],g.eta);return g.done===g.topics?"Finished":n===0?"On plan":n>0?`${days(n)} later than planned`:`${days(-n)} early`;};
-const sub=b=>{const x=b.lane==="sb"&&b.parts.reduce((a,p)=>!a||p.x.from<a.x.from||p.x===a.x&&p.i<a.i?p:a,null), v=x&&P.video(x.x,x.i);
-  return [P.label(b),P.part(b),b.lane==="ver"?"plus one mock and one reading passage":"",v?`<a href="${v.url}" target="_blank" rel="noopener">video from ${/[1-9]/.test(v.at)?v.at:"the start"}</a>`:""].filter(Boolean).join(", ");};
+const link=v=>`<a href="${v.url}" target="_blank" rel="noopener">${v.range}</a>`;
+const sub=b=>{const v=b.lane==="sb"&&P.group(b).map(g=>link(P.video(g.x,g.i[0]-1,g.i.at(-1)-1))).join(" and ");
+  return [P.label(b),P.part(b),b.lane==="ver"?"plus one mock and one reading passage":"",v?`video ${v}`:""].filter(Boolean).join(", ");};
 const block=b=>`<label class="blk${isNow(b)?" now":""}" data-k="${b.key}"><input class="box" type="checkbox" data-block="${b.key}"${b.done?" checked":""}><span class="t">${P.time(b).replace(", ","<wbr>, ")}${isNow(b)?"<i>Now</i>":""}</span><span><b>${P.title(b)}</b><small>${sub(b)}</small></span></label>`;
-const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${w.done&&!w.all?`<small>${w.done} of ${x.n} blocks done</small>`:""}</span><em>${short(w.to)}</em></label></li>`;};
+const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done&&!w.all?`<small>${w.done} of ${x.n} blocks done</small>`:""}</span><em>${short(w.to)}</em></label></li>`;};
 const subject=([k,L])=>`<details data-k="${k}"><summary><span class="n">${L.name}</span><span class="muted small">${L.topics.filter(x=>R.when[x.id].all).length} of ${L.topics.length} topics</span>${CHEV}</summary><ul>${L.topics.map(topic).join("")}</ul>${k==="dsa"?`<p class="muted small extra">Alongside DSA: the Black Book (120+ questions), weekly quizzes and live class questions. Tick those on <a href="/tcs/">the TCS page</a>.</p>`:""}</details>`;
 
 function html(){
