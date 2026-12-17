@@ -69,7 +69,8 @@ details[open]::details-content{height:auto;opacity:1}
     <div class="sync"><button type="button" class="btn" id="copy">Copy progress code</button><input type="text" id="code" aria-label="Progress code from your other device" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="load">Add ticks</button></div>
     <p class="muted small extra" id="msg" role="status">Ticks are saved in this browser. Copy the code on one device and paste it on the other. Ticks are added, never removed.</p></details>
 </main>
-<script src="plan.js"></script>
+<!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
+<script src="plan.js?v=2"></script>
 <script>
 // Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
