@@ -26,22 +26,25 @@ const Plan=(()=>{
   // Telusko's course, cut at its own chapters. [id, name, start, end]. j1 and j2 were Core Java and Maven before they were split: don't reuse them.
   // one block is an hour and a half: 45 minutes of video, 45 minutes of typing it out.
   const t=s=>s.split(":").reduce((a,b)=>a*60+ +b,0);
+  const cut=([id,name,a,b])=>[id,name,Math.max(1,Math.round((t(b)-t(a))/2700)),1,t(a),t(b)];
   const SB=[["k1","Java: setup, first program, how Java works, variables","0:00:00","0:48:11"],["k2","Java: data types, literals, type conversion, assignment operators","0:48:11","1:27:32"],["k3","Java: relational and logical operators, if-else, switch","1:27:32","2:17:50"],["k4","Java: loops, class and object theory","2:17:50","2:57:30"],["k5","Java: classes and objects, JVM, methods, stack and heap","2:57:30","3:48:12"],["k6","Java: arrays and the enhanced for loop","3:48:12","4:35:07"],["k7","Java: strings, StringBuilder, static","4:35:07","5:13:25"],["k8","Java: encapsulation, this, constructors, super","5:13:25","6:01:42"],["k9","Java: naming, inheritance, method overriding","6:01:42","6:44:05"],["k10","Java: packages, access modifiers, polymorphism, Object class","6:44:05","7:34:41"],["k11","Java: casting, abstract, inner classes, interfaces","7:34:41","8:18:40"],["k12","Java: enums, annotations, functional interfaces, lambdas","8:18:40","9:10:41"],["k13","Java: exceptions and user input","9:10:41","10:07:17"],["k14","Java: try with resources, threads, race conditions","10:07:17","11:03:45"],["k15","Java: ArrayList, Set, Map, Comparator and Comparable","11:03:45","11:53:15"],["k16","Java: Stream API","11:53:15","12:40:32"],["k17","Java: Optional class and wrap-up","12:40:32","13:32:51"],["k18","Maven: installation and first project","13:32:51","14:12:27"],["k19","Maven: goals, web app, dependencies, repositories","14:12:27","14:58:57"],["k20","Maven: pom.xml, build lifecycle, Spring Boot project","14:58:57","15:42:13"],["j3","JDBC","26:12:28","28:39:36"],["j4","REST APIs and web services","32:08:43","34:43:17"],["j5","ORM and Hibernate","34:43:17","35:44:49"],["j6","Spring Framework","35:44:49","37:38:20"],["j7","REST API with Spring Boot","37:38:20","38:55:14"],["j8","Spring JDBC","38:55:14","39:24:38"],["j9","Spring Data JPA","39:24:38","39:55:47"],["j10","Project with Spring Boot MVC","39:55:47","41:40:32"],["j11","Spring Security","41:40:32","43:36:28"],["j12","JWT","43:36:28","44:40:32"],["j13","OAuth2","44:40:32","44:56:28"],["j14","Docker for Java developers","47:18:23","49:30:26"]]
-    .map(([id,name,a,b])=>[id,name,Math.max(1,Math.round((t(b)-t(a))/2700)),1,t(a),t(b)]);
+    .map(cut);
+  // The rest of the same video, after the Spring Boot lessons. Most useful for the project first; its DSA part last, since the DSA course covers it.
+  const MORE=[["m1","Git","19:04:46","21:05:16"],["m2","JUnit","16:13:17","19:04:46"],["m3","Gradle","15:42:13","16:13:17"],["m4","Servlets and JSP","28:39:36","32:08:43"],["m5","Logging with Log4j","44:56:28","46:03:03"],["m6","Spring Boot MongoDB project","46:03:03","47:18:23"],["m7","Cloud deployment","49:30:26","51:00:41"],["m8","Microservices","52:08:08","54:15:20"],["m9","Spring Boot and Kafka","54:15:20","55:34:32"],["m10","Spring AI","51:00:41","51:47:59"],["m11","DeepSeek with Ollama and Spring AI","51:47:59","52:08:08"],["m12","Linux","55:34:32","57:10:25"],["m13","Jenkins","58:56:44","60:13:33"],["m14","Ansible","57:10:25","58:56:44"],["m15","Terraform","60:13:33","62:55:00"],["m16","DSA in Java: abstract data types, arrays, time complexity","21:05:16","21:48:25"],["m17","DSA in Java: searching, bubble and selection sort","21:48:25","22:37:49"],["m18","DSA in Java: insertion and quick sort","22:37:49","23:26:21"],["m19","DSA in Java: merge sort","23:26:21","23:53:55"],["m20","DSA in Java: linked list","23:53:55","24:44:37"],["m21","DSA in Java: stack","24:44:37","26:12:28"]].map(cut);
   const VIDEO="https://www.youtube.com/watch?v=q6z_UCBM5Ek";
 
-  const LANES={rea:{name:"Reasoning",goal:"tcs",list:REA},num:{name:"Numerical",goal:"tcs",list:NUM},ver:{name:"Verbal",goal:"tcs",list:VER},dsa:{name:"DSA",goal:"dsa",list:DSA},sb:{name:"Spring Boot",goal:"sb",list:SB}};
-  const GOALS=[["tcs","TCS syllabus"],["sb","Spring Boot"],["dsa","DSA"]];
+  const LANES={rea:{name:"Reasoning",goal:"tcs",list:REA},num:{name:"Numerical",goal:"tcs",list:NUM},ver:{name:"Verbal",goal:"tcs",list:VER},dsa:{name:"DSA",goal:"dsa",list:DSA},sb:{name:"Spring Boot",goal:"sb",list:SB},more:{name:"Java extras",goal:"more",list:MORE}};
+  const GOALS=[["tcs","TCS syllabus"],["sb","Spring Boot"],["dsa","DSA"],["more","Java extras"]];
   const T={};
   for(const [lane,L] of Object.entries(LANES)) L.topics=L.list.map(([id,name,n,size=1,from,to])=>T[id]={id,name,n,size,lane,from,to,tcs:/^[nraovc]\d/.test(id)});
 
   // Blocks of the day, in hours; past midnight counts on from 24. `lanes` is who gets the block, first one with work left; the number is how much fits in it.
   // Saturday's live session and Sunday's lecture have fixed hours and no end date, so those days bend around them.
-  const A={at:10.5,to:13.5,lanes:[["num",1],["sb",2],["dsa",1]]}, B={at:15,to:18,lanes:[["dsa",1],["sb",2]]}, C={at:19.5,to:21,lanes:[["sb",1]]},
+  const A={at:10.5,to:13.5,lanes:[["num",1],["sb",2],["dsa",1],["more",2]]}, B={at:15,to:18,lanes:[["dsa",1],["sb",2],["more",2]]}, C={at:19.5,to:21,lanes:[["sb",1],["more",1]]},
     R=(at,to)=>({at,to,lanes:[["rea",1],["rev"]]}), V={at:24.5,to:25.5,lanes:[["ver",1],["rev"]]};
   const WEEK=[A,B,C,R(22.5,24.5),V];
   const SAT=[A,B,C,{at:21,to:23,fixed:"stock",name:"Stock market live session"},R(23,24.5),V];
-  const SUN=[A,{at:15,to:17,fixed:"stock",name:"Stock market lecture"},{at:17,to:18,also:[19.5,21],lanes:[["dsa",1],["sb",1]]},R(22.5,24.5),V];
+  const SUN=[A,{at:15,to:17,fixed:"stock",name:"Stock market lecture"},{at:17,to:18,also:[19.5,21],lanes:[["dsa",1],["sb",1],["more",1]]},R(22.5,24.5),V];
   const slots=day=>{const w=D(day).getDay();return w===0?SUN:w===6?SAT:WEEK;};
 
   const isDate=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s);

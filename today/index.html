@@ -70,7 +70,7 @@ details[open]::details-content{height:auto;opacity:1}
     <p class="muted small extra" id="msg" role="status">Ticks are saved in this browser. Copy the code on one device and paste it on the other. Ticks are added, never removed.</p></details>
 </main>
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
-<script src="plan.js?v=2"></script>
+<script src="plan.js?v=3"></script>
 <script>
 // Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
@@ -88,7 +88,7 @@ const CHEV=document.querySelector("summary svg").outerHTML;
 const isNow=b=>!b.done&&waiting()<=0&&P.isNow(b,new Date());
 const plan=g=>{const n=P.gap(P.planned[g.id],g.eta);return g.done===g.topics?"Finished":n===0?"On plan":n>0?`${days(n)} later than planned`:`${days(-n)} early`;};
 const link=v=>`<a href="${v.url}" target="_blank" rel="noopener">${v.range}</a>`;
-const sub=b=>{const v=b.lane==="sb"&&P.group(b).map(g=>link(P.video(g.x,g.i[0]-1,g.i.at(-1)-1))).join(" and ");
+const sub=b=>{const v=b.parts[0]?.x.to&&P.group(b).map(g=>link(P.video(g.x,g.i[0]-1,g.i.at(-1)-1))).join(" and ");
   return [P.label(b),P.part(b),b.lane==="ver"?"plus one mock and one reading passage":"",v?`video ${v}`:""].filter(Boolean).join(", ");};
 const block=b=>`<label class="blk${isNow(b)?" now":""}" data-k="${b.key}"><input class="box" type="checkbox" data-block="${b.key}"${b.done?" checked":""}><span class="t">${P.time(b).replace(", ","<wbr>, ")}${isNow(b)?"<i>Now</i>":""}</span><span><b>${P.title(b)}</b><small>${sub(b)}</small></span></label>`;
 const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done&&!w.all?`<small>${w.done} of ${x.n} blocks done</small>`:""}</span><em>${short(w.to)}</em></label></li>`;};
