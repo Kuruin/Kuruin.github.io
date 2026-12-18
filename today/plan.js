@@ -68,7 +68,7 @@ const Plan=(()=>{
       for(const x of L.topics){ const a=dates(s,x.id);
         a.forEach(d=>{if(!finish[k]||d>finish[k]) finish[k]=d;});
         for(let i=0;i<x.n;i++) if(a[i]===undefined||a[i]===today) q[k].push({x,i,done:a[i]===today});
-        when[x.id]={from:a[0],to:a.length===x.n?a.at(-1):null,done:a.length,all:a.length===x.n}; }
+        when[x.id]={from:a[0],to:a.length===x.n?a.at(-1):null,done:a.length,all:a.length===x.n,days:[...new Set(a)].sort()}; }
       q[k].sort((a,b)=>b.done-a.done); // what you finished today stays in today's blocks
     }
     const days=[]; let day=today<START?START:today;
@@ -89,7 +89,7 @@ const Plan=(()=>{
         const extra=q[k].filter(p=>p.done); if(!extra.length) continue; q[k]=q[k].filter(p=>!p.done);
         const b=blocks.filter(b=>b.lane===k).at(-1); if(b) b.parts.push(...extra);
       }
-      for(const b of blocks) for(const p of b.parts) if(!p.done){const w=when[p.x.id]; w.from??=day; w.to=day; if(!finish[b.lane]||day>finish[b.lane]) finish[b.lane]=day;}
+      for(const b of blocks) for(const p of b.parts) if(!p.done){const w=when[p.x.id]; w.from??=day; w.to=day; if(w.days.at(-1)!==day) w.days.push(day); if(!finish[b.lane]||day>finish[b.lane]) finish[b.lane]=day;}
       days.push({day,blocks});
     }
     const goals=GOALS.map(([id,name])=>{const ls=Object.entries(LANES).filter(([,L])=>L.goal===id), xs=ls.flatMap(([,L])=>L.topics);
