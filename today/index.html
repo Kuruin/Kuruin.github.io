@@ -65,7 +65,6 @@ details[open]::details-content{height:auto;opacity:1}
 .sync{display:flex;flex-wrap:wrap;gap:8px;padding:4px 3px 12px}
 .sync-code{margin:0;padding:6px 3px 10px} .sync-code b{font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .sync-msg{margin:0;padding:0 3px 14px} .sync .btn:disabled{opacity:.5;cursor:default}
-.once{margin:6px 0 0;padding:10px 3px 4px;border-top:1px solid var(--line)}
 
 .btn{font:inherit;font-size:.93rem;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);cursor:pointer;touch-action:manipulation;transition:transform 120ms var(--out)} .btn:active{transform:scale(.97)}
 .sync input{flex:1 1 200px;min-width:0;min-height:44px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
@@ -81,10 +80,7 @@ details[open]::details-content{height:auto;opacity:1}
 <main>
   <div id="view"></div>
   <details data-k="sync"><summary><span class="n">Sync with your other devices</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
-    <div id="cloud"></div>
-    <p class="muted small once">No internet on a device? Move ticks once with a progress code.</p>
-    <div class="sync"><button type="button" class="btn" id="copy">Copy progress code</button><input type="text" id="code" aria-label="Progress code from your other device" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="load">Add ticks</button></div>
-    <p class="muted small extra" id="msg" role="status">Copy the code on one device and paste it on the other. Ticks are added, never removed.</p></details>
+    <div id="cloud"></div></details>
 </main>
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
 <script src="../sync.js?v=1"></script>
@@ -167,28 +163,6 @@ view.addEventListener("change",e=>{
   else if(id) change(()=>{if(on){before[id]=P.dates(S,id).length; P.setDone(S,id,P.T[id].n,today);} else {P.setDone(S,id,before[id]||0,today); delete before[id];}});
 });
 
-// Progress code, for moving between devices. Merged: the further-along side wins for each topic.
-$("copy").onclick=async()=>{
-  const code="TD1:"+btoa(JSON.stringify({p:Object.fromEntries(Object.keys(P.T).map(i=>[i,P.dates(S,i)]).filter(x=>x[1].length).concat([["v",2]])),x:S.x,w:S.w}));
-  let ok=true; try{await navigator.clipboard.writeText(code);}catch{ok=false; $("code").value=code; $("code").select();}
-  $("msg").textContent=ok?"Copied. Paste it on your other device and press Add ticks.":"Couldn’t copy automatically. The code is in the box: copy it from there.";
-};
-$("load").onclick=()=>{
-  const t=$("code").value.trim(), say=m=>{$("msg").textContent=m;}; let d=null;
-  if(!t) return say("Paste a progress code in the box first.");
-  try{d=JSON.parse(atob(/^TD1:([A-Za-z0-9+/=]+)$/.exec(t)[1]));}catch{}
-  if(isObj(d)&&isObj(d.p)) d.p=P.upgrade(d.p);
-  if(!isObj(d)||!isObj(d.p)) return say(/^(TCS1|PT1):/.test(t)?"That code is from another tracker. Use one copied from this page.":"That isn’t a progress code. Copy it again from your other device.");
-  let n=0;
-  change(()=>{
-    for(const id in P.T){const a=Array.isArray(d.p[id])?d.p[id].filter(isDay).slice(0,P.T[id].n):[], have=P.dates(S,id).length; if(a.length<=have) continue;
-      n+=a.length-have; S.p[id]=a; if(P.T[id].tcs&&a.length===P.T[id].n) S.tcs[id]=a.at(-1);}
-    if(isObj(d.w)) for(const id in d.w) if(P.VIDS[id]&&isObj(d.w[id])) for(const i in d.w[id]) if(P.VIDS[id][i]&&isDay(d.w[id][i])&&!S.w[id]?.[i]){P.tickVideo(S,id,i,true,d.w[id][i]);n++;}
-    if(isObj(d.x)) for(const k in d.x) if(/^\d{4}-\d\d-\d\d@\d{1,2}(\.5)?$/.test(k)&&!S.x[k]){S.x[k]=1;n++;}
-  });
-  $("code").value=""; say(n?`Added ${n} tick${n===1?"":"s"}.`:"Nothing new: this device already has all those ticks.");
-};
-$("code").onkeydown=e=>{if(e.key==="Enter") $("load").click();};
 
 // Keep the date, the current block and other tabs' ticks fresh.
 const refresh=()=>{if(!blocked) S=read(); draw();};
