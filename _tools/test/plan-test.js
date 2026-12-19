@@ -81,3 +81,27 @@ console.log("SPLIT OK");
  for(const b of P.schedule(t,day).days[0].blocks) P.toggle(t,P.schedule(t,day).days[0].blocks.find(x=>x.key===b.key),day);
  A(Object.values(ah(t)).every(v=>Math.abs(v)<1e-9),"doing exactly the plan: on time");
  console.log("AHEAD OK");}
+// regressions from the fuzz loop (_tools/test/fuzz.js)
+{const day="2026-12-20", blk=s=>P.schedule(s,day).days[0].blocks.find(b=>b.at===17);
+ // 1. ticking then unticking a block, with a video of it ticked in between, goes back to where it was
+ const s=P.blank(); P.toggle(s,blk(s),day); P.tickVideo(s,"d13",2,true,day); const before=JSON.stringify(Object.keys(P.T).map(i=>P.dates(s,i)));
+ P.toggle(s,blk(s),day); P.toggle(s,blk(s),day); A.equal(JSON.stringify(Object.keys(P.T).map(i=>P.dates(s,i))),before,"block tick and untick is a round trip");
+ // 2. a topic finished early today (videos and all) doesn't take over today's block: the block keeps its planned topic, and one tap flips it
+ const t=P.blank(), d2="2026-12-30", rb=()=>P.schedule(t,d2).days[0].blocks.find(b=>b.lane==="rea");
+ const planned=rb().parts.map(p=>p.x.id+p.i).join(); (P.VIDS.r8||[]).forEach((_,j)=>P.tickVideo(t,"r8",j,true,d2)); P.setDone(t,"r8",P.T.r8.n,d2);
+ A(rb().parts.filter(p=>!p.done).map(p=>p.x.id+p.i).join()===planned&&!rb().done,"planned pieces stay in the block");
+ for(const want of [true,false,true]){P.toggle(t,rb(),d2); A.equal(rb().done,want,"one tap flips the block");}
+ // 3. a topic ticked in "Everything to cover" shows with today's block, and ticking and unticking the block leaves it ticked
+ const v=P.blank(), d0=P.START, sbb=()=>P.schedule(v,d0).days[0].blocks.find(b=>b.at===19.5); P.setDone(v,"j8",P.T.j8.n,d0);
+ P.toggle(v,sbb(),d0); P.toggle(v,sbb(),d0); A.equal(P.dates(v,"j8").length,P.T.j8.n,"block untick keeps a topic ticked elsewhere"); A(!sbb().done);
+ // 4. a block whose topic has every video ticked unticks in one tap, and its videos go with it
+ const z=P.blank(), rz=()=>P.schedule(z,d0).days[0].blocks.find(b=>b.lane==="rea"); P.VIDS.r1.forEach((_,j)=>P.tickVideo(z,"r1",j,true,d0)); P.setDone(z,"r1",P.T.r1.n,d0);
+ A(rz().done); P.toggle(z,rz(),d0); A(!rz().done,"one tap unticks a block covered by videos"); P.toggle(z,rz(),d0); A(rz().done,"and ticks it again");
+ // 5. a block ticked by mistake and unticked straight after leaves a topic finished by its video as it was
+ const m=P.blank(), mem={}, d5="2026-12-29", rb5=()=>P.schedule(m,d5).days[0].blocks.find(b=>b.lane==="rea"), ids5=()=>JSON.stringify(Object.keys(P.T).map(i=>P.dates(m,i)));
+ const first=rb5().parts[0].x.id; const other=rb5().parts.map(p=>p.x.id).find(i=>i!==first&&P.VIDS[i]); if(other){P.VIDS[other].forEach((_,j)=>P.tapVideo(m,other,j,true,d5,mem));
+ const b5=ids5(); P.toggle(m,rb5(),d5,mem); P.toggle(m,rb5(),d5,mem); A.equal(ids5(),b5,"untick straight after a tick puts it back"); A(m.tcs[other]);}
+ // 6. ticking a topic's last video when every part was already ticked keeps the parts' dates
+ const q6=P.blank(), m6={}; P.setDone(q6,"v1",P.T.v1.n,P.START); const d6=JSON.stringify(P.dates(q6,"v1")); P.tapVideo(q6,"v1",0,true,"2027-01-17",m6);
+ A.equal(JSON.stringify(P.dates(q6,"v1")),d6,"dates kept"); A.equal(q6.tcs.v1,P.START);
+ console.log("FUZZ REGRESSIONS OK");}

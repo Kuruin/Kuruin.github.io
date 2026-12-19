@@ -27,6 +27,8 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 Turn on the pre-commit hook once per clone: `git config core.hooksPath .githooks`. It runs the two Node test files and the `?v=` check. GitHub runs the same tests on every push (`.github/workflows/test.yml`).
 
 - `node _tools/test/plan-test.js`: plan logic. Prints lines ending in OK and throws on the first failure. Some expectations hold dates: when the plan changes on purpose, update them.
+- `node _tools/test/fuzz.js [runs] [seed]`: random ticks, unticks, video ticks and day changes through the same functions the page calls (`toggle`, `tapVideo`, `setDone`), checking the tick rules after every step. It prints the shortest step list for each broken rule. About 3 minutes for 300 runs, so it is not in the pre-commit hook: run it after any change to how ticking works, and turn each failure into a test in `plan-test.js`.
+- Tick rules the fuzz holds: one tap always flips a block; tick then untick is a round trip; unticking a block leaves topics ticked elsewhere alone; ticking a subject never moves another subject's label; every part not done is planned exactly once.
 - `node _tools/test/sync-test.js`: sync against a fake Firebase and fake devices. Covers merging, one write per change, no echo loop, empty new codes, and joining.
 - `_tools/test/break-today.js`: page test, run in a browser on the local server. Open `/today/`, load `/_tools/test/break-today.js` into the page, then run `await breakToday()`. It renders 8 saved states at 7 widths and 2 text sizes, then runs behaviour checks. Every width line should read `all widths ok`. A known leftover: at 320px with text at 32px the page is 349px wide.
 

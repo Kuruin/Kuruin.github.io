@@ -90,7 +90,7 @@ const Plan=(()=>{
         a.forEach(d=>{if(!finish[k]||d>finish[k]) finish[k]=d;});
         for(let i=0;i<x.n;i++) if(a[i]===undefined||a[i]===today) q[k].push({x,i,done:a[i]===today});
         when[x.id]={from:a[0],to:a.length===x.n?a.at(-1):null,done:a.length,all:a.length===x.n&&allVideos(s,x.id),days:[...new Set(a)].sort()}; }
-      q[k].sort((a,b)=>b.done-a.done); // what you finished today stays in today's blocks
+      // Plan order, so a piece done today sits where it was planned and never pushes planned work out of a block. Done pieces that fall outside today's blocks join the subject's last block below.
     }
     const days=[]; let day=today<START?START:today;
     const left=()=>Object.values(q).some(l=>l.some(p=>!p.done));
@@ -108,7 +108,7 @@ const Plan=(()=>{
       }
       if(n===0) for(const k in q){ // anything extra finished today joins that subject's last block
         const extra=q[k].filter(p=>p.done); if(!extra.length) continue; q[k]=q[k].filter(p=>!p.done);
-        const b=blocks.filter(b=>b.lane===k).at(-1); if(b) b.parts.push(...extra);
+        const b=blocks.filter(b=>b.lane===k).at(-1); if(b) b.parts.push(...extra.map(p=>({...p,extra:true}))); // shown with the block, but tapping the block leaves them alone
       }
       for(const b of blocks) for(const p of b.parts) if(!p.done){const w=when[p.x.id]; w.from??=day; w.to=day; if(w.days.at(-1)!==day) w.days.push(day); if(!finish[b.lane]||day>finish[b.lane]) finish[b.lane]=day;}
       days.push({day,blocks});
@@ -124,10 +124,23 @@ const Plan=(()=>{
         blocks:xs.reduce((a,x)=>a+x.n*x.size,0),blocksDone:xs.reduce((a,x)=>a+when[x.id].done*x.size,0)};});
     return {days,when,goals};
   }
-  function toggle(s,b,today){
+  // mem (optional, the page's memory): unticking a block straight after ticking it puts back exactly what was there.
+  function toggle(s,b,today,mem){
     if(!b.parts.length){ if(b.done) delete s.x[b.key]; else s.x[b.key]=1; return; }
-    const ids=[...new Set(b.parts.map(p=>p.x.id))];
-    for(const id of ids){const k=b.parts.filter(p=>p.x.id===id&&p.done===b.done).length, n=dates(s,id).length; setDone(s,id,b.done?n-k:n+k,today);}
+    const mine=b.parts.filter(p=>!p.extra), ids=[...new Set(mine.map(p=>p.x.id))], copy=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
+    if(b.done&&mem?.block?.key===b.key){const m=mem.block; delete mem.block;
+      for(const id of m.ids) for(const k of ["p","tcs","w"]){ if(m[k][id]===undefined){ if(s[k]) delete s[k][id]; } else (s[k]??={})[id]=m[k][id]; }
+      return;}
+    if(mem){ if(b.done) delete mem.block; else mem.block={key:b.key,ids,...Object.fromEntries(["p","tcs","w"].map(k=>[k,Object.fromEntries(ids.map(id=>[id,copy(s[k]?.[id])]))]))}; }
+    // Progress is a count per topic, so unticking takes the topic back to just before this block, along with any later parts of it done since.
+    for(const id of ids){const own=mine.filter(p=>p.x.id===id), k=own.filter(p=>p.done===b.done).length, n=dates(s,id).length;
+      setDone(s,id,b.done?Math.min(n-k,Math.min(...own.map(p=>p.i))):n+k,today);}
+    // Ticked videos count as done time and stay ticked. Only if that time alone still fills the block do its videos come off, latest first, so one tap always unticks it.
+    if(b.done) for(let guard=0;guard<99;guard++){
+      const now=schedule(s,today,true).days[0].blocks.find(x=>x.key===b.key), id=ids.findLast(id=>ticks(s,id).length);
+      if(!now||!now.done||!id) break;
+      const [i]=ticks(s,id).sort((a,c)=>a[1]<c[1]?1:a[1]>c[1]?-1:c[0]-a[0])[0]; tickVideo(s,id,i,false,today);
+    }
   }
 
   // One line for a block: its topics, and which part of them.
@@ -146,6 +159,15 @@ const Plan=(()=>{
   const video=(x,i=0,j=x.n-1)=>{const at=k=>Math.floor(x.from+(x.to-x.from)*k/x.n);return {url:`${VIDEO}&t=${at(i)}s`,range:`${stamp(at(i))}–${stamp(at(j+1))}`};};
   const blank=()=>({p:{},x:{},tcs:{},w:{}});
   // Tick or untick one video of a topic.
+  // A video's box on the page. Ticking a topic's last video finishes the whole topic; unticking one of them opens it again.
+  // before: what the topic had before it was finished this way, so unticking straight after puts that back (the page keeps it in memory).
+  function tapVideo(s,t,i,on,today,before={}){
+    const n=T[t].n, all=()=>videosDone(s,t)===VIDS[t].length, had=dates(s,t), was=had.length, full=was===n&&all();
+    if(!on&&T[t].tcs&&s.tcs[t]) VIDS[t].forEach((_,j)=>{if(j!=i&&!s.w?.[t]?.[j]) tickVideo(s,t,j,true,s.tcs[t]);}); // ticked on /tcs: the other videos stay ticked
+    delete before.block; tickVideo(s,t,i,on,today);
+    if(on&&all()){if(was<n){before[t]=was; setDone(s,t,n,today);} else if(T[t].tcs) s.tcs[t]=had.at(-1);} // every part already done: it finished then, so its dates stay
+    else if(!on&&full){if(t in before) setDone(s,t,before[t],today); else delete s.tcs[t]; delete before[t];}
+  }
   const tickVideo=(s,id,i,on,today)=>{s.w??={}; const w=s.w[id]&&typeof s.w[id]==="object"?s.w[id]:(s.w[id]={}); if(on) w[i]=today; else delete w[i]; if(!Object.keys(w).length) delete s.w[id];};
   // A topic with videos is finished only once every video is ticked. A tick on /tcs means the whole topic, so it counts every video.
   const explicit=(s,id)=>!!T[id].tcs&&isDate(s.tcs[id]);
@@ -158,6 +180,6 @@ const Plan=(()=>{
     for(const id in OLD) if(Array.isArray(p[id])&&T[id]){const a=p[id].filter(isDate), k=a.length>=OLD[id]?T[id].n:Math.floor(a.length/OLD[id]*T[id].n); q[id]=[...a,...Array(T[id].n).fill(a.at(-1))].slice(0,k); if(!k) delete q[id];}
     return q;};
   const planned=Object.fromEntries(schedule(blank(),START).goals.map(g=>[g.id,g.eta]));
-  return {VIDS,tickVideo,videosDone,videoOn,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
+  return {VIDS,tickVideo,tapVideo,videosDone,videoOn,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
 })();
 if(typeof module!=="undefined") module.exports=Plan;

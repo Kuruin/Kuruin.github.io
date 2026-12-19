@@ -88,7 +88,7 @@ details[open]::details-content{height:auto;opacity:1}
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
 <script src="../sync.js?v=2"></script>
 <script src="videos.js?v=1"></script>
-<script src="plan.js?v=12"></script>
+<script src="plan.js?v=13"></script>
 <script>
 // Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
@@ -161,15 +161,10 @@ view.addEventListener("click",e=>{const k=e.target.closest("[data-show]")?.datas
 view.addEventListener("change",e=>{
   const {block:k,topic:id,vid}=e.target.dataset, on=e.target.checked;
   // Ticking a topic's last video finishes the whole topic; unticking one of them opens it again.
-  if(vid){const [t,i]=vid.split(":"), n=P.T[t].n, all=()=>P.videosDone(S,t)===P.VIDS[t].length;
-    return change(()=>{const was=P.dates(S,t).length, full=was===n&&all();
-      if(!on&&P.T[t].tcs&&S.tcs[t]) P.VIDS[t].forEach((_,j)=>{if(j!=i&&!S.w[t]?.[j]) P.tickVideo(S,t,j,true,S.tcs[t]);}); // ticked on /tcs: the other videos stay ticked
-      P.tickVideo(S,t,i,on,today);
-      if(on&&all()){if(was<n) before[t]=was; P.setDone(S,t,n,today);}
-      else if(!on&&full){if(t in before) P.setDone(S,t,before[t],today); else delete S.tcs[t]; delete before[t];}});}
-  if(k) change(()=>{const b=P.schedule(S,today).days[0].blocks.find(b=>b.key===k); if(b&&b.done!==on) P.toggle(S,b,today);}); // a block left over from yesterday is gone: just redraw
+  if(vid){const [t,i]=vid.split(":"); return change(()=>P.tapVideo(S,t,+i,on,today,before));}
+  if(k) change(()=>{const b=P.schedule(S,today).days[0].blocks.find(b=>b.key===k); if(b&&b.done!==on) P.toggle(S,b,today,before);}); // a block left over from yesterday is gone: just redraw
   // Ticking a topic ticks all its videos; unticking it straight after puts back what was there.
-  else if(id) change(()=>{if(on){before[id]=P.dates(S,id).length; beforeW[id]=S.w[id]&&{...S.w[id]}; (P.VIDS[id]||[]).forEach((_,j)=>{if(!S.w[id]?.[j]) P.tickVideo(S,id,j,true,today);}); P.setDone(S,id,P.T[id].n,today);}
+  else if(id) change(()=>{delete before.block; if(on){before[id]=P.dates(S,id).length; beforeW[id]=S.w[id]&&{...S.w[id]}; (P.VIDS[id]||[]).forEach((_,j)=>{if(!S.w[id]?.[j]) P.tickVideo(S,id,j,true,today);}); P.setDone(S,id,P.T[id].n,today);}
     else {P.setDone(S,id,before[id]||0,today); if(id in beforeW){beforeW[id]?S.w[id]=beforeW[id]:delete S.w[id];} delete before[id]; delete beforeW[id];}});
 });
 
