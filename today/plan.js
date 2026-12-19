@@ -12,10 +12,10 @@ const Plan=(()=>{
   // TCS topics: [id, name, minutes of Campus Monk video, minutes of other work]. Video lengths are the course's own (read 19 Dec 2026).
   // Time needed = the video plus half as long again for practice, cut into 30-minute pieces, so short topics share a block.
   // Topics with no video (e-books, mock tests, advanced practice) get a fixed time instead.
-  const NUM=[["n1","Simplification, BODMAS and number system foundation",214],["n2","Percentage",231],["n3","Simple and compound interest, instalments",329],["n4","Profit, loss and discount",297],
-    ["n5","Time and work, pipes and cisterns",267],["n6","Ratio and proportion",185],["n7","Ages and partnership",177],["n8","Alligation and mixtures",230],
-    ["n9","Average",102],["n10","Data interpretation and set theory",180],["n12","Time, speed and distance, boats and streams",357],["n11","Permutation, combination and probability",250],
-    ["n13","Mensuration",101],["n14","Statistics",104],["n15","Quadratic equations",153],["n16","Number system, advanced",268],["n17","E-books: 500+ assorted questions",0,180],["n18","Mock test",0,180]];
+  const NUM=[["n1","Simplification, BODMAS and number system foundation",482],["n2","Percentage",231],["n3","Simple and compound interest, instalments",329],["n4","Profit, loss and discount",297],
+    ["n5","Time and work, pipes and cisterns",267],["n6","Ratio and proportion",185],["n7","Ages and partnership",140],["n8","Alligation and mixtures",230],
+    ["n9","Average",139],["n10","Data interpretation and set theory",180],["n12","Time, speed and distance, boats and streams",357],["n11","Permutation, combination and probability",250],
+    ["n13","Mensuration",101],["n14","Statistics",104],["n15","Quadratic equations",153],["n16","Number system, advanced",0,180],["n17","E-books: 500+ assorted questions",0,180],["n18","Mock test",0,180]];
   const REA=[["r1","Coding-decoding, alphabet coding and Chinese coding",163],["r2","Distance and direction",94],["r3","Blood relation",54],["r4","Linear and parallel arrangements",163],
     ["r5","Circular arrangements",90],["r6","Miscellaneous arrangements",170],["r7","Critical reasoning",230],["r8","Critical reasoning: syllogism",115],
     ["r9","Number series",43],["r10","Puzzles",45],["r11","Data sufficiency",119],["r12","Non-verbal reasoning",67],["r13","Miscellaneous reasoning",251],
@@ -23,13 +23,15 @@ const Plan=(()=>{
     ["r14","E-books: 500+ assorted questions",0,60],["a14","Advanced: e-books",0,60],["r15","Mock test",0,60],["a15","Advanced: mock test",0,60]];
   const VER=[["v1","Sentence completion",29],["v2","Passage recall",19],["v3","Email writing",5],["o1","Reading comprehension",99],["o2","Fill in the blanks, cloze test",72],["o3","Para jumbles",37],["o4","Informal to formal",0,30],["o5","Spot the error",107],["o6","Synonyms and antonyms",177],["o7","E-books: assorted questions",0,60],["o8","Mock test",0,60]];
   // Hours in each subject's block: a piece is that share of it.
-  const pieces=(L,hours)=>L.map(([id,name,video,other=0])=>[id,name,Math.max(1,Math.ceil((video*1.5+other)/30)),.5/hours]);
+  // Every video of a topic is listed in videos.js; a topic's video minutes are the sum of its list.
+  const VD=typeof VIDEOS!=="undefined"?{VIDEOS,PROBLEMS}:require("./videos.js"), VIDS=VD.VIDEOS;
+  const vmin=(id,fallback)=>VIDS[id]?VIDS[id].reduce((a,v)=>a+v[1],0)/60:fallback;
+  const pieces=(L,hours)=>L.map(([id,name,video,other=0])=>[id,name,Math.max(1,Math.ceil((vmin(id,video)*1.5+other)/30)),.5/hours]);
   const LESSONS=["Time and space complexity","Hashmaps and sets","Two pointers: introduction","Two pointers: interview questions","Two pointers: hard and revision","Sliding window: fixed size","Sliding window: variable size","Sliding window: revision","Sliding window: FAANG level","Prefix sum: introduction","Prefix sum: advanced","Kadane’s algorithm","Kadane: variants","Linked list: basics, slow and fast","Linked list: important questions","Linked list: cycle detection","Linked list: reversal family","Merge intervals: introduction","Merge intervals: interview questions","Stack: fundamentals","Stack: monotonic stack","Binary search: fundamentals","Binary search: rotated arrays","Binary search on answer","Binary search: 2D and hard","Heap: introduction","Heap: top K pattern","Heap: greedy combination","Heap: hard problems","Recursion: foundations","Recursion and backtracking","Backtracking: core problems","Backtracking: hard","Trees: traversals","Trees: the universal pattern","Trees: LCA and BST intro","Trees: BST problems","Trees: validation and construction","Graphs: representation, DFS and BFS","Graphs: grid problems","Graphs: topological sort and bipartite","Graphs: shortest path basics","Graphs: Dijkstra and Bellman-Ford","Graphs: MST and word ladder","DP: introduction","DP: house robber and knapsack","DP: subset sum family","DP: LIS and LCS","DP: grid and strings","DP: hard and full revision","Bit manipulation and greedy","Mock 1: arrays, strings and hashing","Mock 2: linked list, stack and design","Mock 3: trees and graphs","Mock 4: DP, greedy and bit","Resume, projects and AI portfolio","Final mock and placement strategy"];
   // DSA: the 60-Day Placement Sprint (perryvegehan.github.io/PWP_2_Months). Minutes of its YouTube videos per lesson, and LeetCode problems it sets (read 19 Dec 2026).
-  // Time needed = the videos plus 20 minutes a problem, cut into 30-minute pieces of the 3-hour block.
-  const DVM=[34, 97, 78, 94, 51, 81, 95, 50, 20, 94, 41, 64, 83, 67, 54, 27, 144, 107, 37, 84, 106, 115, 94, 118, 165, 101, 133, 117, 132, 80, 103, 82, 84, 124, 82, 101, 158, 90, 138, 161, 85, 90, 148, 127, 101, 116, 139, 87, 96, 62, 136, 14, 13, 10, 14, 17, 15], DPR=[3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 4];
-  const DSA=[["d1","Setup, loops, functions and arrays",160,8],...LESSONS.map((t,i)=>["d"+(i+4),t,DVM[i],DPR[i]]),["c5","TCS coding and previous-year questions",0,9],["c1","TCS easy question inside 35 minutes",0,9],["c2","TCS medium question inside 55 minutes",0,9]]
-    .map(([id,name,video,problems])=>[id,name,Math.max(1,Math.ceil((video+problems*20)/30)),.5/3]);
+  // Videos and problems are in videos.js. Time needed = the videos plus 20 minutes a problem, cut into 30-minute pieces of the 3-hour block.
+  const DSA=[["d1","Setup, loops, functions and arrays",0,VD.PROBLEMS.d1],...LESSONS.map((t,i)=>["d"+(i+4),t,0,VD.PROBLEMS["d"+(i+4)]]),["c5","TCS coding and previous-year questions",0,9],["c1","TCS easy question inside 35 minutes",0,9],["c2","TCS medium question inside 55 minutes",0,9]]
+    .map(([id,name,video,problems])=>[id,name,Math.max(1,Math.ceil((vmin(id,video)+problems*20)/30)),.5/3]);
   // Telusko's course, cut at its own chapters. [id, name, start, end]. j1 and j2 were Core Java and Maven before they were split: don't reuse them.
   // one block is an hour and a half: 45 minutes of video, 45 minutes of typing it out.
   const t=s=>s.split(":").reduce((a,b)=>a*60+ +b,0);
@@ -43,7 +45,8 @@ const Plan=(()=>{
   const LANES={rea:{name:"Reasoning",goal:"tcs",list:pieces(REA,2)},num:{name:"Numerical",goal:"tcs",list:pieces(NUM,3)},ver:{name:"Verbal",goal:"tcs",list:pieces(VER,1)},dsa:{name:"DSA",goal:"dsa",list:DSA},sb:{name:"Spring Boot",goal:"sb",list:SB},more:{name:"Java extras",goal:"more",list:MORE}};
   const GOALS=[["tcs","TCS syllabus"],["sb","Spring Boot"],["dsa","DSA"],["more","Java extras"]];
   const T={};
-  for(const [lane,L] of Object.entries(LANES)) L.topics=L.list.map(([id,name,n,size=1,from,to])=>T[id]={id,name,n,size,lane,from,to,tcs:/^[nraovc]\d/.test(id)});
+  for(const [lane,L] of Object.entries(LANES)) L.topics=L.list.map(([id,name,n,size=1,from,to])=>T[id]={id,name,n,size,lane,from,to,tcs:/^[nraovc]\d/.test(id),h:lane==="sb"||lane==="more"?1.5:.5});
+  // h: hours in one piece of a topic. TCS and DSA pieces are half an hour; a Spring Boot piece is one hour-and-a-half block.
 
   // Blocks of the day, in hours; past midnight counts on from 24. `lanes` is who gets the block, first one with work left; the number is how much fits in it.
   // Saturday's live session and Sunday's lecture have fixed hours and no end date, so those days bend around them.
@@ -56,8 +59,16 @@ const Plan=(()=>{
 
   const isDate=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s);
   // Finished blocks of a topic. A tick on /tcs finishes the whole topic; without it the last block is still open.
+  // Ticked videos count as done time: each video's minutes (plus TCS's practice share), in whole pieces. Never the last piece:
+  // a topic is finished only by ticking it or its block, which includes the practice.
+  const ticks=(s,id)=>{const w=s.w&&s.w[id]; return w&&typeof w==="object"?Object.entries(w).filter(([i,d])=>VIDS[id]?.[i]&&isDate(d)).map(([i,d])=>[+i,d]):[];};
+  function credit(s,id){
+    const x=T[id], f=x.lane==="dsa"?1:1.5, out=[]; let m=0;
+    for(const [i,d] of ticks(s,id).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:a[0]-b[0])){m+=VIDS[id][i][1]/60*f; while(out.length<Math.min(x.n-1,Math.floor(m/30+1e-9))) out.push(d);}
+    return out;
+  }
   function dates(s,id){
-    const x=T[id], own=(Array.isArray(s.p[id])?s.p[id]:[]).filter(isDate).slice(0,x.n);
+    const x=T[id], p=(Array.isArray(s.p[id])?s.p[id]:[]).filter(isDate).slice(0,x.n), c=credit(s,id), own=c.length>p.length?[...p,...c.slice(p.length)].sort():p;
     if(!x.tcs) return own;
     if(isDate(s.tcs[id])) return [...own,...Array(x.n).fill(s.tcs[id])].slice(0,x.n);
     return own.slice(0,x.n-1);
@@ -124,13 +135,16 @@ const Plan=(()=>{
   const stamp=s=>[s/3600,s/60%60,s%60].map((v,k)=>String(Math.floor(v)).padStart(k?2:1,"0")).join(":");
   // The stretch of video for blocks i to j of a topic.
   const video=(x,i=0,j=x.n-1)=>{const at=k=>Math.floor(x.from+(x.to-x.from)*k/x.n);return {url:`${VIDEO}&t=${at(i)}s`,range:`${stamp(at(i))}–${stamp(at(j+1))}`};};
-  const blank=()=>({p:{},x:{},tcs:{}});
+  const blank=()=>({p:{},x:{},tcs:{},w:{}});
+  // Tick or untick one video of a topic.
+  const tickVideo=(s,id,i,on,today)=>{s.w??={}; const w=s.w[id]&&typeof s.w[id]==="object"?s.w[id]:(s.w[id]={}); if(on) w[i]=today; else delete w[i]; if(!Object.keys(w).length) delete s.w[id];};
+  const videosDone=(s,id)=>ticks(s,id).length;
   // Ticks saved before 19 Dec counted whole blocks of the old estimates. Keep the same share done, so half of a topic stays half.
   const OLD={d1:2,d4:1,d5:1,d6:1,d7:1,d8:1,d9:1,d10:1,d11:1,d12:1,d13:1,d14:1,d15:1,d16:1,d17:1,d18:1,d19:1,d20:1,d21:1,d22:1,d23:1,d24:1,d25:1,d26:1,d27:1,d28:1,d29:1,d30:1,d31:1,d32:1,d33:1,d34:1,d35:1,d36:1,d37:1,d38:1,d39:1,d40:1,d41:1,d42:1,d43:1,d44:1,d45:1,d46:1,d47:1,d48:1,d49:1,d50:1,d51:1,d52:1,d53:1,d54:1,d55:1,d56:1,d57:1,d58:1,d59:1,d60:1,c5:1,c1:1,c2:1,n1:2,n2:2,n3:2,n4:1,n5:2,n6:2,n7:2,n8:1,n9:1,n10:2,n12:2,n11:2,n13:2,n14:1,n15:2,n16:2,n17:1,n18:1,r1:2,r2:1,r3:2,r4:2,r5:2,r6:2,r7:2,r8:1,r9:1,r10:2,r11:1,r12:2,r13:1,a1:1,a2:1,a3:1,a4:1,a5:1,a6:1,a7:1,a8:1,a9:1,a10:1,a11:1,a12:1,a13:1,r14:1,a14:1,r15:1,a15:1,v1:5,v2:3,v3:2,o1:2,o2:4,o3:3,o4:3,o5:4,o6:2,o7:1,o8:1};
   const upgrade=p=>{if(!p||typeof p!=="object"||p.v===2) return p; const q={...p,v:2};
     for(const id in OLD) if(Array.isArray(p[id])&&T[id]){const a=p[id].filter(isDate), k=a.length>=OLD[id]?T[id].n:Math.floor(a.length/OLD[id]*T[id].n); q[id]=[...a,...Array(T[id].n).fill(a.at(-1))].slice(0,k); if(!k) delete q[id];}
     return q;};
   const planned=Object.fromEntries(schedule(blank(),START).goals.map(g=>[g.id,g.eta]));
-  return {upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
+  return {VIDS,tickVideo,videosDone,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
 })();
 if(typeof module!=="undefined") module.exports=Plan;

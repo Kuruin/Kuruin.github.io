@@ -30,7 +30,8 @@ label{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-sel
 
 /* Today */
 .day{margin-top:28px;border-top:1px solid var(--line)}
-.blk{display:grid;grid-template-columns:22px 9.5rem minmax(0,1fr);gap:16px;align-items:start;padding:18px 3px;border-bottom:1px solid var(--line)}
+.blkw{border-bottom:1px solid var(--line)}
+.blk{display:grid;grid-template-columns:22px 9.5rem minmax(0,1fr);gap:16px;align-items:start;padding:18px 3px}
 .t{color:var(--muted);font-size:.93rem;line-height:1.5rem;white-space:nowrap} .now .t{color:var(--accent);font-weight:500} .t i{font-style:normal;display:block;font-size:.87rem;line-height:1.35rem}
 .blk b{display:block;font-weight:500;transition:color 150ms ease-out} .blk small{color:var(--muted);font-size:.87rem}
 .blk:has(:checked) b,.topic:has(:checked)>span{color:var(--muted)}
@@ -51,11 +52,21 @@ details[open]::details-content{height:auto;opacity:1}
 .topic{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 3px;font-size:.95rem;line-height:1.45}
 .topic span{transition:color 150ms ease-out} .topic small{display:block;color:var(--muted);font-size:.87rem} .topic em{font-style:normal;color:var(--muted);font-size:.87rem;line-height:1.4rem;white-space:nowrap}
 .extra{padding:8px 3px 20px}
+/* A topic's videos, under it. Each tick counts that video's time as done. */
+.vids{margin:-4px 0 6px 36px;border-left:1px solid var(--line)}
+/* The videos of a block's topics, opened from its "0 of 5 videos" button. */
+.bv{margin:-8px 0 14px calc(22px + 16px + 9.5rem + 16px + 3px)} .bv .vids{margin:0} .bv h3{margin:6px 0 2px;font-size:.8rem;font-weight:500;color:var(--muted)}
+/* Looks like text, but its tap area is 44px tall. */
+.vbtn::after{content:"";position:absolute;inset:-12px -6px}
+.vbtn{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 50%,transparent)}
+.vid{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:44px;padding:6px 3px 6px 14px;font-size:.87rem;line-height:1.4}
+.vid .box{width:18px;height:18px;border-radius:6px} .vid .box::after{width:11px;height:11px}
+.vid span{transition:color 150ms ease-out} .vid:has(:checked) span{color:var(--muted)} .vid em{font-style:normal;color:var(--muted);white-space:nowrap}
 .sync{display:flex;flex-wrap:wrap;gap:8px;padding:4px 3px 12px}
 .btn{font:inherit;font-size:.93rem;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);cursor:pointer;touch-action:manipulation;transition:transform 120ms var(--out)} .btn:active{transform:scale(.97)}
 .sync input{flex:1 1 200px;min-width:0;min-height:44px;font:inherit;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
 
-@media (max-width:520px){.blk{grid-template-columns:22px minmax(0,1fr);gap:2px 14px}.blk .box{grid-row:1/3}.t{font-size:.87rem;white-space:normal}.t i{display:inline;margin-left:8px}}
+@media (max-width:520px){.bv{margin-left:39px}.blk{grid-template-columns:22px minmax(0,1fr);gap:2px 14px}.blk .box{grid-row:1/3}.t{font-size:.87rem;white-space:normal}.t i{display:inline;margin-left:8px}}
 @media (hover:hover) and (pointer:fine){label:hover .box:not(:checked){border-color:var(--fg)}.btn:hover{background:var(--track)}}
 @media (prefers-reduced-motion:reduce){
   .btn:active{transform:none;opacity:.7} .box::after,summary svg{transition-duration:0s}
@@ -70,16 +81,18 @@ details[open]::details-content{height:auto;opacity:1}
     <p class="muted small extra" id="msg" role="status">Ticks are saved in this browser. Copy the code on one device and paste it on the other. Ticks are added, never removed.</p></details>
 </main>
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
-<script src="plan.js?v=6"></script>
+<script src="videos.js?v=1"></script>
+<script src="plan.js?v=10"></script>
 <script>
-// Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks}. Finished TCS topics live in /tcs's own key, so both pages agree.
+// Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
 const isObj=d=>d&&typeof d==="object"&&!Array.isArray(d), isDay=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s);
 const get=k=>{try{const d=JSON.parse(localStorage.getItem(k));return isObj(d)?d:{};}catch{return {};}};
-const read=()=>{const d=get(KEY);return {p:isObj(d.p)?P.upgrade(d.p):{v:2},x:isObj(d.x)?d.x:{},tcs:get(TCS)};};
+const read=()=>{const d=get(KEY);return {p:isObj(d.p)?P.upgrade(d.p):{v:2},x:isObj(d.x)?d.x:{},w:isObj(d.w)?d.w:{},tcs:get(TCS)};};
 // Before the plan starts, the page shows its first day.
 const current=()=>{const d=P.dayOf(new Date());return d<P.START?P.START:d;}, waiting=()=>P.gap(P.dayOf(new Date()),P.START);
 let S=read(), R, today=current(), blocked=false;
+const shown=new Set(); // blocks whose video list is open
 const before={}; // blocks a topic had before it was ticked in the list, so a mis-tap can be undone
 
 const fmt=(d,o)=>P.D(d).toLocaleDateString("en-GB",o), long=d=>fmt(d,{day:"numeric",month:"long"}), short=d=>fmt(d,{day:"numeric",month:"short"});
@@ -88,13 +101,23 @@ const CHEV=document.querySelector("summary svg").outerHTML;
 const isNow=b=>!b.done&&waiting()<=0&&P.isNow(b,new Date());
 const plan=g=>{const n=P.gap(P.planned[g.id],g.eta);return g.done===g.topics?"Finished":n===0?"On plan":n>0?`${days(n)} later than planned`:`${days(-n)} early`;};
 const link=v=>`<a href="${v.url}" target="_blank" rel="noopener">${v.range}</a>`;
-// How many days each topic in the block has, and which one today is: "day 1 of 2, until Sat 19 Dec".
-const span=b=>[...new Set(P.group(b).map(g=>{const d=R.when[g.x.id].days, i=d.indexOf(today)+1;
-  return d.length<2?"1 day":`day ${i||d.length} of ${d.length}, until ${fmt(d.at(-1),{weekday:"short",day:"numeric",month:"short"})}`;}))].join(", then ");
+// Each topic in the block: its hours here out of its whole, and the day it should be finished: "3 of 5.5 hours, until Sun 20 Dec (1/2)", the last part being which of its days this is.
+// and its hours: "3 of 5.5 hours" is this block's share of the whole topic.
+const hrs=h=>`${h} hour${h===1?"":"s"}`;
+const span=b=>[...new Set(P.group(b).map(g=>{const d=R.when[g.x.id].days, i=d.indexOf(today)+1||d.length, now=g.i.length*g.x.h, all=g.x.n*g.x.h, v=P.VIDS[g.x.id], vd=v?`, <button type="button" class="vbtn" data-show="${b.key}" aria-expanded="${shown.has(b.key)}">${P.videosDone(S,g.x.id)} of ${v.length} video${v.length===1?"":"s"}</button>`:"";
+  return d.length<2?hrs(all)+vd:`${now} of ${hrs(all)}${vd}, until ${fmt(d.at(-1),{weekday:"short",day:"numeric",month:"short"})} (${i}/${d.length})`;}))].join(", then ");
 const sub=b=>{const v=b.parts[0]?.x.to&&P.group(b).map(g=>link(P.video(g.x,g.i[0]-1,g.i.at(-1)-1))).join(" and ");
   return [P.label(b),b.parts.length?span(b):"",b.lane==="ver"?"plus one mock and one reading passage":"",v?`video ${v}`:""].filter(Boolean).join(", ");};
-const block=b=>`<label class="blk${isNow(b)?" now":""}" data-k="${b.key}"><input class="box" type="checkbox" data-block="${b.key}"${b.done?" checked":""}><span class="t">${P.time(b).replace(", ","<wbr>, ")}${isNow(b)?"<i>Now</i>":""}</span><span><b>${P.title(b)}</b><small>${sub(b)}</small></span></label>`;
-const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done&&!w.all?`<small>${Math.round(w.done/x.n*100)}% done</small>`:""}</span><em>${short(w.to)}</em></label></li>`;};
+// A block, and under it its topics' videos when opened.
+const bvids=b=>{if(!shown.has(b.key)) return ""; const xs=P.group(b).map(g=>g.x).filter(x=>P.VIDS[x.id]); if(!xs.length) return "";
+  return `<div class="bv">${xs.map(x=>(xs.length>1?`<h3>${x.name}</h3>`:"")+vids(x)).join("")}</div>`;};
+const block=b=>`<div class="blkw" data-k="${b.key}">${blockLabel(b)}${bvids(b)}</div>`;
+const blockLabel=b=>`<label class="blk${isNow(b)?" now":""}"><input class="box" type="checkbox" data-block="${b.key}"${b.done?" checked":""}><span class="t">${P.time(b).replace(", ","<wbr>, ")}${isNow(b)?"<i>Now</i>":""}</span><span><b>${P.title(b)}</b><small>${sub(b)}</small></span></label>`;
+const len=t=>{const m=Math.round(t/60);return m<60?`${m} m`:`${Math.floor(m/60)} h ${m%60} m`;};
+const vids=x=>{const v=P.VIDS[x.id]; if(!v) return ""; const w=S.w[x.id]||{};
+  return `<ul class="vids">${v.map(([t,sec,yt],i)=>`<li><label class="vid"><input class="box" type="checkbox" data-vid="${x.id}:${i}"${w[i]?" checked":""}><span>${yt?`<a href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</span><em>${len(sec)}</em></label></li>`).join("")}</ul>`;};
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done&&!w.all?`<small>${Math.round(w.done/x.n*100)}% done</small>`:""}</span><em>${short(w.to)}</em></label>${vids(x)}</li>`;};
 const subject=([k,L])=>`<details data-k="${k}"><summary><span class="n">${L.name}</span><span class="muted small">${L.topics.filter(x=>R.when[x.id].all).length} of ${L.topics.length} topics</span>${CHEV}</summary><ul>${L.topics.map(topic).join("")}</ul>${k==="dsa"?`<p class="muted small extra">Alongside DSA: the Black Book (120+ questions), weekly quizzes and live class questions. Tick those on <a href="/tcs/">the TCS page</a>.</p>`:""}</details>`;
 
 function html(){
@@ -121,18 +144,21 @@ function draw(){
 function change(fn){
   if(!blocked) S=read(); // another tab may have changed the ticks
   today=current(); fn();
-  try{localStorage.setItem(KEY,JSON.stringify({p:{...S.p,v:2},x:S.x})); localStorage.setItem(TCS,JSON.stringify(S.tcs)); blocked=false;}catch{blocked=true;}
+  try{localStorage.setItem(KEY,JSON.stringify({p:{...S.p,v:2},x:S.x,w:S.w})); localStorage.setItem(TCS,JSON.stringify(S.tcs)); blocked=false;}catch{blocked=true;}
   draw();
 }
+// A videos button inside a block opens its list; it doesn't tick the block.
+view.addEventListener("click",e=>{const k=e.target.closest("[data-show]")?.dataset.show; if(!k) return; e.preventDefault(); shown.has(k)?shown.delete(k):shown.add(k); draw();});
 view.addEventListener("change",e=>{
-  const {block:k,topic:id}=e.target.dataset, on=e.target.checked;
+  const {block:k,topic:id,vid}=e.target.dataset, on=e.target.checked;
+  if(vid){const [t,i]=vid.split(":"); return change(()=>P.tickVideo(S,t,i,on,today));}
   if(k) change(()=>{const b=P.schedule(S,today).days[0].blocks.find(b=>b.key===k); if(b&&b.done!==on) P.toggle(S,b,today);}); // a block left over from yesterday is gone: just redraw
   else if(id) change(()=>{if(on){before[id]=P.dates(S,id).length; P.setDone(S,id,P.T[id].n,today);} else {P.setDone(S,id,before[id]||0,today); delete before[id];}});
 });
 
 // Progress code, for moving between devices. Merged: the further-along side wins for each topic.
 $("copy").onclick=async()=>{
-  const code="TD1:"+btoa(JSON.stringify({p:Object.fromEntries(Object.keys(P.T).map(i=>[i,P.dates(S,i)]).filter(x=>x[1].length).concat([["v",2]])),x:S.x}));
+  const code="TD1:"+btoa(JSON.stringify({p:Object.fromEntries(Object.keys(P.T).map(i=>[i,P.dates(S,i)]).filter(x=>x[1].length).concat([["v",2]])),x:S.x,w:S.w}));
   let ok=true; try{await navigator.clipboard.writeText(code);}catch{ok=false; $("code").value=code; $("code").select();}
   $("msg").textContent=ok?"Copied. Paste it on your other device and press Add ticks.":"Couldn’t copy automatically. The code is in the box: copy it from there.";
 };
@@ -146,6 +172,7 @@ $("load").onclick=()=>{
   change(()=>{
     for(const id in P.T){const a=Array.isArray(d.p[id])?d.p[id].filter(isDay).slice(0,P.T[id].n):[], have=P.dates(S,id).length; if(a.length<=have) continue;
       n+=a.length-have; S.p[id]=a; if(P.T[id].tcs&&a.length===P.T[id].n) S.tcs[id]=a.at(-1);}
+    if(isObj(d.w)) for(const id in d.w) if(P.VIDS[id]&&isObj(d.w[id])) for(const i in d.w[id]) if(P.VIDS[id][i]&&isDay(d.w[id][i])&&!S.w[id]?.[i]){P.tickVideo(S,id,i,true,d.w[id][i]);n++;}
     if(isObj(d.x)) for(const k in d.x) if(/^\d{4}-\d\d-\d\d@\d{1,2}(\.5)?$/.test(k)&&!S.x[k]){S.x[k]=1;n++;}
   });
   $("code").value=""; say(n?`Added ${n} tick${n===1?"":"s"}.`:"Nothing new: this device already has all those ticks.");
