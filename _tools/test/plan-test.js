@@ -1,0 +1,63 @@
+// Plan logic tests. Run: node _tools/test/plan-test.js  (prints lines ending in OK; throws on the first failure)
+const path=require("path"), root=path.join(__dirname,"..","..");
+const P=require(path.join(root,"today","plan.js")), A=require("assert");
+const fs=require("fs"), tcs=fs.readFileSync(path.join(root,"tcs","index.html"),"utf8");
+console.log("planned",P.planned);
+const eta=(s,d)=>P.schedule(s,d).goals.map(g=>g.id+" "+g.eta).join(" | ");
+// ids exist on /tcs
+const ids=new Set([...tcs.matchAll(/\["([nravco]\d+)"/g)].map(m=>m[1])), mine=Object.values(P.T).filter(x=>x.tcs).map(x=>x.id);
+A(mine.every(i=>ids.has(i))); console.log("on /tcs, not scheduled:",[...ids].filter(i=>!mine.includes(i)).join());
+A.equal(Object.keys(P.T).length,Object.values(P.LANES).reduce((a,L)=>a+L.topics.length,0));
+// first day + a Saturday, a Sunday, after TCS
+const s0=P.schedule(P.blank(),P.START);
+for(const d of ["2026-12-17","2026-12-19","2026-12-20","2027-01-07","2027-01-15","2027-01-16","2027-01-17","2027-01-28"]){const x=s0.days.find(y=>y.day===d); console.log(d); x?.blocks.forEach(b=>console.log("   ",P.time(b),P.label(b),"|",P.title(b),"|",P.part(b)));}
+console.log("last day",s0.days.at(-1).day);
+for(const l of ["num","rea"]) console.log(l,P.LANES[l].topics.map(x=>x.id+" "+s0.when[x.id].from.slice(5)+">"+s0.when[x.id].to.slice(5)).join(", "));
+// do everything every day -> dates never move
+let s=P.blank(),d=P.START,n=0; while(true){const r=P.schedule(s,d); if(r.goals.every(g=>g.blocksDone>=g.blocks-1e-9))break; for(const g of r.goals) A.equal(g.eta,P.planned[g.id],d+g.id); const before=JSON.stringify(s);
+  for(const i of r.days[0].blocks.keys()){const b=P.schedule(s,d).days[0].blocks[i]; A(!b.done); P.toggle(s,b,d); const b2=P.schedule(s,d).days[0].blocks[i]; A(b2.done); A.equal(P.title(b2),P.title(b));}
+  if(n===3){const keep=JSON.stringify(s); for(const b of P.schedule(s,d).days[0].blocks) P.toggle(s,b,d); A.deepEqual(P.schedule(s,d).days[0].blocks.map(b=>b.done),P.schedule(s,d).days[0].blocks.map(()=>false)); A.equal(JSON.stringify(P.schedule(s,d).goals),JSON.stringify(P.schedule(JSON.parse(before),d).goals)); s=JSON.parse(keep);}
+  d=P.add(d,1); if(++n>200) throw "loop";}
+console.log("perfect run ends",P.add(d,-1),"tcs ticks",Object.keys(s.tcs).length);
+// miss whole days
+console.log("missed 3 days:",eta(P.blank(),P.add(P.START,3)));
+// miss only numerical on day 1
+s=P.blank(); for(const b of P.schedule(s,P.START).days[0].blocks) if(b.lane!=="num") P.toggle(s,P.schedule(s,P.START).days[0].blocks.find(x=>x.key===b.key),P.START); console.log("missed num on day 1:",eta(s,P.add(P.START,1)));
+// ticked on /tcs
+s=P.blank(); s.tcs.n1="2026-12-16"; let r=P.schedule(s,P.START); A(r.when.n1.all); A.equal(P.title(r.days[0].blocks[0]),"Percentage"); P.setDone(s,"n1",1,P.START); A(!s.tcs.n1); A.equal(P.dates(s,"n1").length,1);
+// finish two-part topic today: both in today's block
+s=P.blank(); P.setDone(s,"n1",6,P.START); r=P.schedule(s,P.START); A.equal(r.days[0].blocks[0].parts.length,6); A(r.days[0].blocks[0].done); console.log("ahead:",eta(s,P.START));
+// junk saved data
+for(const j of [{p:{n1:"x",zz:[1]},x:{},tcs:{n2:5}},{p:{n1:[null,"2026-12-17","a"]},x:{},tcs:{}}]) P.schedule(j,P.START);
+console.log("2 Jan start of nothing:",eta(P.blank(),"2027-03-01"));  console.log("sb blocks",P.LANES.sb.topics.reduce((a,x)=>a+x.n,0));
+let t0=Date.now(); for(let i=0;i<50;i++)P.schedule(P.blank(),P.START); console.log("ms per run",(Date.now()-t0)/50);
+console.log("OK");
+const at=(s)=>new Date(s); A.equal(P.dayOf(at("2026-12-18T01:20")),"2026-12-17"); A.equal(P.dayOf(at("2026-12-18T04:00")),"2026-12-18"); A.equal(P.dayOf(at("2027-01-01T00:30")),"2026-12-31");
+for(const [w,k] of [["2026-12-17T10:30","num"],["2026-12-17T13:30",""],["2026-12-17T19:30","sb"],["2026-12-17T23:59","rea"],["2026-12-18T00:29","rea"],["2026-12-18T00:30","ver"],["2026-12-18T01:30",""],["2026-12-19T22:40","stock"],["2026-12-20T17:30","dsa"],["2026-12-20T18:30",""],["2026-12-20T20:00","dsa"]]){const n=at(w),b=P.schedule(P.blank(),P.dayOf(n)).days[0].blocks.filter(b=>P.isNow(b,n)).map(b=>b.lane).join(); A.equal(b,k,w+" "+b);}
+// no two blocks overlap on any day
+for(const d of P.schedule(P.blank(),P.START).days){const s=d.blocks.flatMap(b=>[[b.at,b.to],...(b.also?[b.also]:[])]).sort((a,b)=>a[0]-b[0]); s.forEach((x,i)=>i&&A(x[0]>=s[i-1][1],d.day));}
+console.log("TIMES OK");
+for(const d of ["2026-12-19","2026-12-20","2027-02-06","2027-02-07","2027-12-25","2028-07-02"]) A.equal(P.schedule(P.blank(),d).days[0].blocks.filter(b=>b.lane==="stock").length,1,d);
+A.equal(P.schedule(P.blank(),"2027-02-05").days[0].blocks.filter(b=>b.lane==="stock").length,0); console.log("STOCK OK");
+
+const sb=P.LANES.sb.topics; for(const x of sb) console.log(x.id,x.n,P.video(x).range,Math.round((x.to-x.from)/60)+"m",x.name);
+sb.forEach((x,i)=>{A(x.to>x.from); if(i) A(x.from>=sb[i-1].to);}); A.equal(P.video(P.T.j3,0,0).range.split("–")[1],P.video(P.T.j3,1,1).range.split("–")[0]);
+const ms=[...P.LANES.sb.topics,...P.LANES.more.topics].sort((a,b)=>a.from-b.from); let e=0; for(const x of ms){if(x.from!==e) console.log("GAP",e,x.from,x.name); e=x.to;} console.log("video covered to",e/3600);
+const w=P.schedule(P.blank(),P.START).when; for(const x of P.LANES.more.topics) console.log(x.id,x.n,w[x.id].from,w[x.id].to,P.video(x).range,x.name); console.log("ALL OK");
+
+// old ticks keep their share; a finished topic stays finished; upgrading twice changes nothing
+{const u=P.upgrade({n2:["2026-12-18"],r2:["2026-12-18"],d1:["2026-12-18"]}); A.equal(u.n2.length,Math.floor(P.T.n2.n/2)); A.equal(u.r2.length,P.T.r2.n); A.equal(u.d1.length,Math.floor(P.T.d1.n/2)); A.deepEqual(P.upgrade(u),u);}
+// every TCS piece is 30 minutes: pieces x size x block hours = half an hour
+for(const [k,h] of [["num",3],["rea",2],["ver",1]]) for(const x of P.LANES[k].topics) A(Math.abs(x.size*h-.5)<1e-9,x.id);
+// no block holds more than it has room for
+for(const d of P.schedule(P.blank(),P.START).days) for(const b of d.blocks) A(b.parts.reduce((a,p)=>a+p.x.size,0)<=({num:1,rea:1,ver:1,dsa:1,sb:2,more:2}[b.lane]??0)+1e-9,d.day+b.key);
+console.log("SPLIT OK");
+// video ticks: count as done time, never finish a topic, untick puts it back, a block ticked on top keeps its pieces
+{const s=P.blank(); for(const i of P.VIDS.n1.keys()) P.tickVideo(s,"n1",i,true,P.START); A.equal(P.dates(s,"n1").length,P.T.n1.n-1); A(!P.schedule(s,P.START).when.n1.all);
+ for(const i of P.VIDS.n1.keys()) P.tickVideo(s,"n1",i,false,P.START); A.equal(P.dates(s,"n1").length,0); A.deepEqual(s.w,{});
+ P.tickVideo(s,"d4",0,true,P.START); A(P.dates(s,"d4").length<=P.T.d4.n-1);
+ P.tickVideo(s,"n1",0,true,P.START); const k=P.dates(s,"n1").length; A(k>0); const b=P.schedule(s,P.START).days[0].blocks.find(b=>b.lane==="num"); A(!b.done); P.toggle(s,b,P.START); A(P.schedule(s,P.START).days[0].blocks.find(b=>b.lane==="num").done);
+ P.toggle(s,P.schedule(s,P.START).days[0].blocks.find(b=>b.lane==="num"),P.START); A.equal(P.dates(s,"n1").length,k,"untick block falls back to video credit");
+ s.w={n1:{99:"2026-12-18",x:"junk",0:"bad"},zz:{0:"2026-12-18"}}; A.equal(P.dates(s,"n1").length,0); P.schedule(s,P.START);
+ for(const id in P.VIDS) A(P.T[id],"videos for unknown topic "+id);
+ console.log("VIDEOS OK");}

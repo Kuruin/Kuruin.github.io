@@ -111,5 +111,5 @@ const Sync=(()=>{
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&getMeta()){const m=getMeta(); if(m.dirty) push(); paint();}});
   setInterval(()=>{if(!document.hidden) paint();},60000);
   if(getMeta()){status="sending"; listen(); if(getMeta().dirty) push();}
-  return {mount,changed,merge,_push:push};
+  return {mount,changed,merge,start,join,leave};
 })();

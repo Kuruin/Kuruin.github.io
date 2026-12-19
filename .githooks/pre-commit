@@ -1,0 +1,15 @@
+#!/bin/sh
+# Checks before each commit. Turn on once per clone: git config core.hooksPath .githooks
+staged() { git diff --cached --name-only | grep -qx "$1"; }
+bumped() { git diff --cached -U0 -- "$1" | grep -q "^+.*$2?v="; }   # the page raised ?v= for this file
+fail=0
+need() { if staged "$1" && ! bumped "$2" "$3"; then echo "✗ $1 changed: raise $3?v= in $2, so browsers don't pair the page with an old copy."; fail=1; fi; }
+need today/plan.js   today/index.html plan.js
+need today/videos.js today/index.html videos.js
+need sync.js         today/index.html sync.js
+need sync.js         tcs/index.html   sync.js
+if git diff --cached --name-only | grep -q '^\(today/\|tcs/\|sync\.js\|_tools/\)'; then
+  node _tools/test/plan-test.js >/dev/null 2>&1 || { echo "✗ Plan tests failed: run node _tools/test/plan-test.js"; fail=1; }
+  node _tools/test/sync-test.js >/dev/null 2>&1 || { echo "✗ Sync tests failed: run node _tools/test/sync-test.js"; fail=1; }
+fi
+exit $fail

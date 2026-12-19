@@ -1,0 +1,46 @@
+# /today, /tcs and their tools
+
+GitHub Pages skips folders starting with `_`, so nothing here is published.
+
+## How the pages fit together
+
+- `today/plan.js` is the scheduling engine: subjects, topics, time slots, and `schedule()`, which plans every day from today over what's left. It works in Node too, which is how the tests run it.
+- `today/videos.js` lists every course video under its topic: `[title, seconds, youtubeId?]`. **Generated**: rebuild it, never hand-edit it. Topic minutes come from these lists.
+- `today/index.html` draws the day. `tcs/index.html` is the syllabus checklist.
+- `sync.js` (site root) keeps ticks the same on every device through one fixed code (`PREP-XXXX`), saved in Firebase under `/sync/<code>`. The database link is at the top of `sync.js`. The database rules, set in the Firebase console (project kuruin-prep), allow reads and writes only at `/sync/<code>`.
+
+**Saved ticks** (browser storage, shared by both pages):
+
+- `today-plan-v1`: `{p: finished pieces per topic, x: one-off blocks, w: ticked videos per topic}`
+- `tcs-syllabus-v1`: `{topicId: date}`. A finished TCS topic is stored here, so /today and /tcs agree.
+- `sync-v1`: this device's sync code and state.
+
+**Rules**
+
+- Topic ids are saved with the ticks. Never rename or reuse one: retire it instead (`j1` and `j2` are retired).
+- When `plan.js`, `videos.js` or `sync.js` changes, raise its `?v=` in every page that loads it. The pre-commit hook blocks the commit otherwise.
+- Ticking a topic's last video finishes the topic. Ticked videos otherwise count as done time but never finish a topic on their own.
+
+## Checks
+
+Turn on the pre-commit hook once per clone: `git config core.hooksPath .githooks`. It runs the two Node test files and the `?v=` check. GitHub runs the same tests on every push (`.github/workflows/test.yml`).
+
+- `node _tools/test/plan-test.js`: plan logic. Prints lines ending in OK and throws on the first failure. Some expectations hold dates: when the plan changes on purpose, update them.
+- `node _tools/test/sync-test.js`: sync against a fake Firebase and fake devices. Covers merging, one write per change, no echo loop, empty new codes, and joining.
+- `_tools/test/break-today.js`: page test, run in a browser on the local server. Open `/today/`, load `/_tools/test/break-today.js` into the page, then run `await breakToday()`. It renders 8 saved states at 7 widths and 2 text sizes, then runs behaviour checks. Every width line should read `all widths ok`. A known leftover: at 320px with text at 32px the page is 349px wide.
+
+## Publishing
+
+`bash _tools/publish.sh` pushes `main`, then waits until the live site serves every changed file. Show the change to the owner and get a yes before publishing.
+
+## Rebuilding the video lists
+
+Run these when a course adds or changes videos, then check `git diff today/videos.js`:
+
+1. `node _tools/cm-walk.js` lists every Campus Monk video into `data/cm-videos.txt`. It uses the course's public preview API, so no login is needed: `api.classplusapp.com/v2/course/preview/content/list/<course token>?folderId=<id>&limit=50&offset=<n>`. The root folder is `folderId=0`. Items with `contentType` 1 are folders and 2 are videos, with `duration` as `HH:MM:SS`. Course page: https://bfwhv.courses.store/courses/843502.
+2. `node _tools/fetch-dsa.js` reads the DSA course (https://perryvegehan.github.io/PWP_2_Months/, the `const DATA =` line in its source) into `data/dsa-data.json`, and each video's length from its YouTube page (`"lengthSeconds"`) into `data/dsa-len.txt`. It fetches only missing lengths, so re-run it after failures.
+3. `node _tools/make-videos.js` writes `today/videos.js`. Its `RULES` list maps course folders and video titles to topic ids. It throws if a rule matches nothing, which usually means a course folder was renamed. DSA `d1` is sprint days 1–3; `d4`–`d60` are one sprint day each.
+
+Then raise `videos.js?v=` in `today/index.html`, and run the plan tests.
+
+Sizing, in `plan.js`: a TCS topic needs its video time × 1.5 (practice), plus any fixed time for topics without videos, in 30-minute pieces. A DSA lesson needs its video time + 20 minutes per problem.
