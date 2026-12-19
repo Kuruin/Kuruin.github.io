@@ -85,7 +85,7 @@ details[open]::details-content{height:auto;opacity:1}
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
 <script src="../sync.js?v=2"></script>
 <script src="videos.js?v=1"></script>
-<script src="plan.js?v=10"></script>
+<script src="plan.js?v=11"></script>
 <script>
 // Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
@@ -96,7 +96,7 @@ const read=()=>{const d=get(KEY);return {p:isObj(d.p)?P.upgrade(d.p):{v:2},x:isO
 const current=()=>{const d=P.dayOf(new Date());return d<P.START?P.START:d;}, waiting=()=>P.gap(P.dayOf(new Date()),P.START);
 let S=read(), R, today=current(), blocked=false;
 const shown=new Set(); // blocks whose video list is open
-const before={}; // blocks a topic had before it was ticked in the list, so a mis-tap can be undone
+const before={}, beforeW={}; // blocks and video ticks a topic had before it was ticked in the list, so a mis-tap can be undone
 
 const fmt=(d,o)=>P.D(d).toLocaleDateString("en-GB",o), long=d=>fmt(d,{day:"numeric",month:"long"}), short=d=>fmt(d,{day:"numeric",month:"short"});
 const days=n=>`${n} day${n===1?"":"s"}`;
@@ -117,10 +117,10 @@ const bvids=b=>{if(!shown.has(b.key)) return ""; const xs=P.group(b).map(g=>g.x)
 const block=b=>`<div class="blkw" data-k="${b.key}">${blockLabel(b)}${bvids(b)}</div>`;
 const blockLabel=b=>`<label class="blk${isNow(b)?" now":""}"><input class="box" type="checkbox" data-block="${b.key}"${b.done?" checked":""}><span class="t">${P.time(b).replace(", ","<wbr>, ")}${isNow(b)?"<i>Now</i>":""}</span><span><b>${P.title(b)}</b><small>${sub(b)}</small></span></label>`;
 const len=t=>{const m=Math.round(t/60);return m<60?`${m} m`:`${Math.floor(m/60)} h ${m%60} m`;};
-const vids=x=>{const v=P.VIDS[x.id]; if(!v) return ""; const w=S.w[x.id]||{};
-  return `<ul class="vids">${v.map(([t,sec,yt],i)=>`<li><label class="vid"><input class="box" type="checkbox" data-vid="${x.id}:${i}"${w[i]?" checked":""}><span>${yt?`<a href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</span><em>${len(sec)}</em></label></li>`).join("")}</ul>`;};
+const vids=x=>{const v=P.VIDS[x.id]; if(!v) return "";
+  return `<ul class="vids">${v.map(([t,sec,yt],i)=>`<li><label class="vid"><input class="box" type="checkbox" data-vid="${x.id}:${i}"${P.videoOn(S,x.id,i)?" checked":""}><span>${yt?`<a href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</span><em>${len(sec)}</em></label></li>`).join("")}</ul>`;};
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done&&!w.all?`<small>${Math.round(w.done/x.n*100)}% done</small>`:""}</span><em>${short(w.to)}</em></label>${vids(x)}</li>`;};
+const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done===x.n&&!w.all?`<small>${(l=>`Time done. ${l} video${l===1?"":"s"} left to tick`)(P.VIDS[x.id].length-P.videosDone(S,x.id))}</small>`:w.done&&!w.all?`<small>${Math.round(w.done/x.n*100)}% done</small>`:""}</span><em>${short(w.to)}</em></label>${vids(x)}</li>`;};
 const subject=([k,L])=>`<details data-k="${k}"><summary><span class="n">${L.name}</span><span class="muted small">${L.topics.filter(x=>R.when[x.id].all).length} of ${L.topics.length} topics</span>${CHEV}</summary><ul>${L.topics.map(topic).join("")}</ul>${k==="dsa"?`<p class="muted small extra">Alongside DSA: the Black Book (120+ questions), weekly quizzes and live class questions. Tick those on <a href="/tcs/">the TCS page</a>.</p>`:""}</details>`;
 
 function html(){
@@ -156,11 +156,15 @@ view.addEventListener("change",e=>{
   const {block:k,topic:id,vid}=e.target.dataset, on=e.target.checked;
   // Ticking a topic's last video finishes the whole topic; unticking one of them opens it again.
   if(vid){const [t,i]=vid.split(":"), n=P.T[t].n, all=()=>P.videosDone(S,t)===P.VIDS[t].length;
-    return change(()=>{const was=P.dates(S,t).length, full=was===n&&all(); P.tickVideo(S,t,i,on,today);
-      if(on&&all()&&was<n){before[t]=was; P.setDone(S,t,n,today);}
-      else if(!on&&full){P.setDone(S,t,before[t]||0,today); delete before[t];}});}
+    return change(()=>{const was=P.dates(S,t).length, full=was===n&&all();
+      if(!on&&P.T[t].tcs&&S.tcs[t]) P.VIDS[t].forEach((_,j)=>{if(j!=i&&!S.w[t]?.[j]) P.tickVideo(S,t,j,true,S.tcs[t]);}); // ticked on /tcs: the other videos stay ticked
+      P.tickVideo(S,t,i,on,today);
+      if(on&&all()){if(was<n) before[t]=was; P.setDone(S,t,n,today);}
+      else if(!on&&full){if(t in before) P.setDone(S,t,before[t],today); else delete S.tcs[t]; delete before[t];}});}
   if(k) change(()=>{const b=P.schedule(S,today).days[0].blocks.find(b=>b.key===k); if(b&&b.done!==on) P.toggle(S,b,today);}); // a block left over from yesterday is gone: just redraw
-  else if(id) change(()=>{if(on){before[id]=P.dates(S,id).length; P.setDone(S,id,P.T[id].n,today);} else {P.setDone(S,id,before[id]||0,today); delete before[id];}});
+  // Ticking a topic ticks all its videos; unticking it straight after puts back what was there.
+  else if(id) change(()=>{if(on){before[id]=P.dates(S,id).length; beforeW[id]=S.w[id]&&{...S.w[id]}; (P.VIDS[id]||[]).forEach((_,j)=>{if(!S.w[id]?.[j]) P.tickVideo(S,id,j,true,today);}); P.setDone(S,id,P.T[id].n,today);}
+    else {P.setDone(S,id,before[id]||0,today); if(id in beforeW){beforeW[id]?S.w[id]=beforeW[id]:delete S.w[id];} delete before[id]; delete beforeW[id];}});
 });
 
 

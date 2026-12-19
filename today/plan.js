@@ -62,6 +62,7 @@ const Plan=(()=>{
   // Ticked videos count as done time: each video's minutes (plus TCS's practice share), in whole pieces. Never the last piece:
   // a topic is finished only by ticking it or its block, which includes the practice.
   const ticks=(s,id)=>{const w=s.w&&s.w[id]; return w&&typeof w==="object"?Object.entries(w).filter(([i,d])=>VIDS[id]?.[i]&&isDate(d)).map(([i,d])=>[+i,d]):[];};
+  const seenAll=(s,id)=>ticks(s,id).length===VIDS[id].length;
   function credit(s,id){
     const x=T[id], f=x.lane==="dsa"?1:1.5, out=[]; let m=0;
     for(const [i,d] of ticks(s,id).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:a[0]-b[0])){m+=VIDS[id][i][1]/60*f; while(out.length<Math.min(x.n-1,Math.floor(m/30+1e-9))) out.push(d);}
@@ -71,12 +72,12 @@ const Plan=(()=>{
     const x=T[id], p=(Array.isArray(s.p[id])?s.p[id]:[]).filter(isDate).slice(0,x.n), c=credit(s,id), own=c.length>p.length?[...p,...c.slice(p.length)].sort():p;
     if(!x.tcs) return own;
     if(isDate(s.tcs[id])) return [...own,...Array(x.n).fill(s.tcs[id])].slice(0,x.n);
-    return own.slice(0,x.n-1);
+    return VIDS[id]&&!seenAll(s,id)?own:own.slice(0,x.n-1); // with videos left, finished time stays finished and the topic waits for them
   }
   function setDone(s,id,k,today){
     const x=T[id], a=[...dates(s,id),...Array(x.n).fill(today)].slice(0,Math.max(0,Math.min(k,x.n)));
     if(a.length) s.p[id]=a; else delete s.p[id];
-    if(x.tcs){ if(a.length===x.n) s.tcs[id]=a.at(-1); else delete s.tcs[id]; }
+    if(x.tcs){ if(a.length===x.n&&(!VIDS[id]||seenAll(s,id))) s.tcs[id]=a.at(-1); else delete s.tcs[id]; }
   }
 
   // Every day from today until nothing is left.
@@ -86,7 +87,7 @@ const Plan=(()=>{
       for(const x of L.topics){ const a=dates(s,x.id);
         a.forEach(d=>{if(!finish[k]||d>finish[k]) finish[k]=d;});
         for(let i=0;i<x.n;i++) if(a[i]===undefined||a[i]===today) q[k].push({x,i,done:a[i]===today});
-        when[x.id]={from:a[0],to:a.length===x.n?a.at(-1):null,done:a.length,all:a.length===x.n,days:[...new Set(a)].sort()}; }
+        when[x.id]={from:a[0],to:a.length===x.n?a.at(-1):null,done:a.length,all:a.length===x.n&&allVideos(s,x.id),days:[...new Set(a)].sort()}; }
       q[k].sort((a,b)=>b.done-a.done); // what you finished today stays in today's blocks
     }
     const days=[]; let day=today<START?START:today;
@@ -138,13 +139,17 @@ const Plan=(()=>{
   const blank=()=>({p:{},x:{},tcs:{},w:{}});
   // Tick or untick one video of a topic.
   const tickVideo=(s,id,i,on,today)=>{s.w??={}; const w=s.w[id]&&typeof s.w[id]==="object"?s.w[id]:(s.w[id]={}); if(on) w[i]=today; else delete w[i]; if(!Object.keys(w).length) delete s.w[id];};
-  const videosDone=(s,id)=>ticks(s,id).length;
+  // A topic with videos is finished only once every video is ticked. A tick on /tcs means the whole topic, so it counts every video.
+  const explicit=(s,id)=>!!T[id].tcs&&isDate(s.tcs[id]);
+  const videosDone=(s,id)=>explicit(s,id)&&VIDS[id]?VIDS[id].length:ticks(s,id).length;
+  const videoOn=(s,id,i)=>explicit(s,id)||isDate(s.w?.[id]?.[i]);
+  const allVideos=(s,id)=>!VIDS[id]||videosDone(s,id)===VIDS[id].length;
   // Ticks saved before 19 Dec counted whole blocks of the old estimates. Keep the same share done, so half of a topic stays half.
   const OLD={d1:2,d4:1,d5:1,d6:1,d7:1,d8:1,d9:1,d10:1,d11:1,d12:1,d13:1,d14:1,d15:1,d16:1,d17:1,d18:1,d19:1,d20:1,d21:1,d22:1,d23:1,d24:1,d25:1,d26:1,d27:1,d28:1,d29:1,d30:1,d31:1,d32:1,d33:1,d34:1,d35:1,d36:1,d37:1,d38:1,d39:1,d40:1,d41:1,d42:1,d43:1,d44:1,d45:1,d46:1,d47:1,d48:1,d49:1,d50:1,d51:1,d52:1,d53:1,d54:1,d55:1,d56:1,d57:1,d58:1,d59:1,d60:1,c5:1,c1:1,c2:1,n1:2,n2:2,n3:2,n4:1,n5:2,n6:2,n7:2,n8:1,n9:1,n10:2,n12:2,n11:2,n13:2,n14:1,n15:2,n16:2,n17:1,n18:1,r1:2,r2:1,r3:2,r4:2,r5:2,r6:2,r7:2,r8:1,r9:1,r10:2,r11:1,r12:2,r13:1,a1:1,a2:1,a3:1,a4:1,a5:1,a6:1,a7:1,a8:1,a9:1,a10:1,a11:1,a12:1,a13:1,r14:1,a14:1,r15:1,a15:1,v1:5,v2:3,v3:2,o1:2,o2:4,o3:3,o4:3,o5:4,o6:2,o7:1,o8:1};
   const upgrade=p=>{if(!p||typeof p!=="object"||p.v===2) return p; const q={...p,v:2};
     for(const id in OLD) if(Array.isArray(p[id])&&T[id]){const a=p[id].filter(isDate), k=a.length>=OLD[id]?T[id].n:Math.floor(a.length/OLD[id]*T[id].n); q[id]=[...a,...Array(T[id].n).fill(a.at(-1))].slice(0,k); if(!k) delete q[id];}
     return q;};
   const planned=Object.fromEntries(schedule(blank(),START).goals.map(g=>[g.id,g.eta]));
-  return {VIDS,tickVideo,videosDone,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
+  return {VIDS,tickVideo,videosDone,videoOn,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
 })();
 if(typeof module!=="undefined") module.exports=Plan;

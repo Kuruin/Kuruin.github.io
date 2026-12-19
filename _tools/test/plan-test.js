@@ -61,3 +61,14 @@ console.log("SPLIT OK");
  s.w={n1:{99:"2026-12-18",x:"junk",0:"bad"},zz:{0:"2026-12-18"}}; A.equal(P.dates(s,"n1").length,0); P.schedule(s,P.START);
  for(const id in P.VIDS) A(P.T[id],"videos for unknown topic "+id);
  console.log("VIDEOS OK");}
+// a topic with videos is finished only when every video is ticked; a /tcs tick counts them all
+{const s=P.blank(); P.setDone(s,"d1",P.T.d1.n,P.START); A(!P.schedule(s,P.START).when.d1.all,"blocks alone don't finish a topic with videos");
+ A.equal(P.dates(s,"d1").length,P.T.d1.n,"the time still counts as done");
+ for(const i of P.VIDS.d1.keys()) P.tickVideo(s,"d1",i,true,P.START); A(P.schedule(s,P.START).when.d1.all,"all videos ticked finishes it");
+ const t=P.blank(); t.tcs.n2="2026-12-19"; A(P.schedule(t,P.START).when.n2.all); A(P.videoOn(t,"n2",0)); A.equal(P.videosDone(t,"n2"),P.VIDS.n2.length);
+ const c=P.blank(); P.setDone(c,"c5",P.T.c5.n,P.START); A(P.schedule(c,P.START).when.c5.all,"topics without videos finish on their blocks");
+ console.log("WAIT OK");}
+// a TCS topic's last block doesn't tick it on /tcs while videos are left
+{const s=P.blank(); P.setDone(s,"v1",P.T.v1.n,P.START); A(!s.tcs.v1); A.equal(P.dates(s,"v1").length,P.T.v1.n); A(!P.schedule(s,P.START).when.v1.all);
+ P.tickVideo(s,"v1",0,true,P.START); P.setDone(s,"v1",P.T.v1.n,P.START); A(s.tcs.v1); A(P.schedule(s,P.START).when.v1.all);
+ delete s.tcs.v1; A.equal(P.dates(s,"v1").length,P.T.v1.n-1,"unticked on /tcs reopens it"); console.log("TCS WAIT OK");}

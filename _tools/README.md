@@ -19,7 +19,7 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 
 - Topic ids are saved with the ticks. Never rename or reuse one: retire it instead (`j1` and `j2` are retired).
 - When `plan.js`, `videos.js` or `sync.js` changes, raise its `?v=` in every page that loads it. The pre-commit hook blocks the commit otherwise.
-- Ticking a topic's last video finishes the topic. Ticked videos otherwise count as done time but never finish a topic on their own.
+- A topic with videos is finished only when all its videos are ticked. Ticked videos count as done time. Finished blocks count too, but if videos are left the topic waits, with no extra time planned. Ticking the last video finishes the topic. Ticking the topic box ticks every video. A tick on /tcs counts every video.
 
 ## Checks
 
