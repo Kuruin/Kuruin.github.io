@@ -74,6 +74,10 @@ details::details-content{height:0;overflow:clip;opacity:0;transition:height 220m
 details[open]::details-content{height:auto;opacity:1}
 .in{padding:4px 3px 20px;display:flex;flex-direction:column;gap:12px}
 .sync{display:flex;flex-wrap:wrap;gap:8px}
+.sync-code{margin:0;padding:0 0 10px} .sync-code b{font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.sync-msg{margin:0;padding:8px 0 4px} .sync .btn:disabled{opacity:.5;cursor:default}
+.once{margin:6px 0 0;padding:12px 0 8px;border-top:1px solid var(--line)}
+
 .sync input{flex:1 1 200px;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
 .spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:3}
 
@@ -103,6 +107,7 @@ details[open]::details-content{height:auto;opacity:1}
   </div>
   <div id="pane" role="tabpanel" tabindex="-1"></div>
 </main>
+<script src="../sync.js?v=1"></script>
 <script>
 // Sources: Campus Monk's "TCS NQT 2027" slides, then its TCS tracking sheet for n16–n18, Advanced and c3–c6. Right-hand values are the slides' expected questions.
 // Ids are saved with the ticks, so never reuse or rename one.
@@ -145,7 +150,7 @@ function sectionHTML(s){
 const examHTML=()=>`<div class="lead"><h2>Exam details</h2><p class="muted">81 questions in 191 minutes.</p></div>
   <div class="scroll"><table><thead><tr><th>Section</th><th>Questions</th><th>Minutes</th></tr></thead><tbody>${PATTERN.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
   <p class="muted small">Ninja (about 3.7 LPA) needs aptitude. Digital (about 7.5 LPA) adds the first coding question. Prime (9.5 to 11.5 LPA) needs both.</p>
-  <div class="folds">${fold("Move ticks to another device",`<div class="sync"><button type="button" class="btn" id="copy">Copy progress code</button><input type="text" id="code" aria-label="Progress code from your other device" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="load">Add ticks</button></div><p class="muted small" id="syncmsg" role="status">Ticks are saved in this browser. Copy the code on one device, paste it on the other. Ticks are added, never removed.</p>`)}</div>`;
+  <div class="folds">${fold("Sync with your other devices",`<div id="cloud"></div><p class="muted small once">No internet on a device? Move ticks once with a progress code.</p><div class="sync"><button type="button" class="btn" id="copy">Copy progress code</button><input type="text" id="code" aria-label="Progress code from your other device" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="load">Add ticks</button></div><p class="muted small" id="syncmsg" role="status">Copy the code on one device, paste it on the other. Ticks are added, never removed.</p>`)}</div>`;
 
 tabs.insertAdjacentHTML("beforeend",ORDER.map(k=>`<button type="button" class="tab" role="tab" id="tab-${k}" data-tab="${k}" aria-controls="pane">${k==="exam"
   ?'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h7l3 3v11H5zM8 9h4M8 12h4"/></svg>'
@@ -169,13 +174,13 @@ function mark(slide){
   h.style.width=b.offsetWidth+"px"; h.style.height=b.offsetHeight+"px"; h.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;
   if(!slide){h.offsetWidth; h.style.transition="";}
 }
-function show(){const s=SECTIONS.find(x=>x.id===tab); pane.innerHTML=s?sectionHTML(s):examHTML(); paint();}
+function show(){const s=SECTIONS.find(x=>x.id===tab); pane.innerHTML=s?sectionHTML(s):examHTML(); paint(); Sync.mount($("cloud"));}
 function go(k){
   if(k===tab) return; tab=k; try{localStorage.setItem(LAST,k);}catch{}
   show(); mark(true); scrollTo(0,0);
 }
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(done)); blocked=false;}catch{blocked=true;}
+  try{localStorage.setItem(KEY,JSON.stringify(done)); blocked=false; Sync.changed();}catch{blocked=true;}
   $("warn").textContent=blocked?"Couldn’t save. This browser is blocking storage.":"";
 }
 // Finishing a whole section is rare, so it alone gets a small burst.
