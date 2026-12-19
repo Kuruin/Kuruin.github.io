@@ -72,3 +72,12 @@ console.log("SPLIT OK");
 {const s=P.blank(); P.setDone(s,"v1",P.T.v1.n,P.START); A(!s.tcs.v1); A.equal(P.dates(s,"v1").length,P.T.v1.n); A(!P.schedule(s,P.START).when.v1.all);
  P.tickVideo(s,"v1",0,true,P.START); P.setDone(s,"v1",P.T.v1.n,P.START); A(s.tcs.v1); A(P.schedule(s,P.START).when.v1.all);
  delete s.tcs.v1; A.equal(P.dates(s,"v1").length,P.T.v1.n-1,"unticked on /tcs reopens it"); console.log("TCS WAIT OK");}
+// each subject's label counts only its own ticks against the day-1 plan
+{const day=P.add(P.START,1), ah=s=>Object.fromEntries(P.schedule(s,day).goals.map(g=>[g.id,g.ahead]));
+ const s=P.blank(), a0=ah(s); A(a0.dsa<0&&a0.sb<0,"nothing done on day 1: behind");
+ const sb=Object.values(P.T).filter(x=>x.lane==="sb"); for(let i=0;i<3;i++) P.setDone(s,sb[i].id,sb[i].n,day);
+ const a1=ah(s); A(a1.sb>0,"extra Spring Boot: ahead"); A.equal(a1.dsa,a0.dsa,"Spring Boot doesn't move DSA"); A.equal(a1.tcs,a0.tcs);
+ const t=P.blank(); for(const b of P.schedule(t,P.START).days[0].blocks) P.toggle(t,b,P.START);
+ for(const b of P.schedule(t,day).days[0].blocks) P.toggle(t,P.schedule(t,day).days[0].blocks.find(x=>x.key===b.key),day);
+ A(Object.values(ah(t)).every(v=>Math.abs(v)<1e-9),"doing exactly the plan: on time");
+ console.log("AHEAD OK");}

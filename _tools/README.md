@@ -18,6 +18,7 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 **Rules**
 
 - Topic ids are saved with the ticks. Never rename or reuse one: retire it instead (`j1` and `j2` are retired).
+- The Ahead / On time / Behind label on each goal compares that subject's own ticked hours with the day-1 plan (`schedule(blank(), START)`), so one subject never moves another's label. The finish date beside it is a forecast, and it does move with other subjects, because they share time slots.
 - When `plan.js`, `videos.js` or `sync.js` changes, raise its `?v=` in every page that loads it. The pre-commit hook blocks the commit otherwise.
 - A topic with videos is finished only when all its videos are ticked. Ticked videos count as done time. Finished blocks count too, but if videos are left the topic waits, with no extra time planned. Ticking the last video finishes the topic. Ticking the topic box ticks every video. A tick on /tcs counts every video.
 

@@ -81,7 +81,9 @@ const Plan=(()=>{
   }
 
   // Every day from today until nothing is left.
-  function schedule(s,today){
+  // The plan as it stood on day 1, with nothing ticked: what each subject should have covered by a given day.
+  let BASE=null; const baseline=()=>BASE??=schedule(blank(),START,true);
+  function schedule(s,today,isBase){
     const q={}, when={}, finish={};
     for(const [k,L] of Object.entries(LANES)){ q[k]=[]; finish[k]=null;
       for(const x of L.topics){ const a=dates(s,x.id);
@@ -112,7 +114,13 @@ const Plan=(()=>{
       days.push({day,blocks});
     }
     const goals=GOALS.map(([id,name])=>{const ls=Object.entries(LANES).filter(([,L])=>L.goal===id), xs=ls.flatMap(([,L])=>L.topics);
-      return {id,name,eta:ls.map(([k])=>finish[k]).sort().at(-1),topics:xs.length,done:xs.filter(x=>when[x.id].all).length,
+      // ahead: hours this subject is ahead (+) or behind (-) of the day-1 plan. Only its own ticks count. Today's planned work done today is on time; more is ahead.
+      let ahead=0;
+      if(!isBase){const mine=new Set(ls.map(([k])=>k)); let before=0, due=0;
+        for(const d of baseline().days){if(d.day>today) break; for(const b of d.blocks) if(mine.has(b.lane)) for(const p of b.parts) d.day<today?before+=p.x.h:due+=p.x.h;}
+        let done=0, now=0; for(const x of xs){const a=dates(s,x.id); done+=a.length*x.h; now+=a.filter(d=>d===today).length*x.h;}
+        ahead=done-before-Math.min(now,due);}
+      return {id,name,eta:ls.map(([k])=>finish[k]).sort().at(-1),topics:xs.length,done:xs.filter(x=>when[x.id].all).length,ahead,
         blocks:xs.reduce((a,x)=>a+x.n*x.size,0),blocksDone:xs.reduce((a,x)=>a+when[x.id].done*x.size,0)};});
     return {days,when,goals};
   }

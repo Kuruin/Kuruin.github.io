@@ -88,7 +88,7 @@ details[open]::details-content{height:auto;opacity:1}
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
 <script src="../sync.js?v=2"></script>
 <script src="videos.js?v=1"></script>
-<script src="plan.js?v=11"></script>
+<script src="plan.js?v=12"></script>
 <script>
 // Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
@@ -105,8 +105,9 @@ const fmt=(d,o)=>P.D(d).toLocaleDateString("en-GB",o), long=d=>fmt(d,{day:"numer
 const days=n=>`${n} day${n===1?"":"s"}`;
 const CHEV=document.querySelector("summary svg").outerHTML;
 const isNow=b=>!b.done&&waiting()<=0&&P.isNow(b,new Date());
-// Each goal against the plan it was given on day 1.
-const plan=g=>{const n=P.gap(P.planned[g.id],g.eta);return g.done===g.topics?["done","Finished"]:n===0?["ontime","On time"]:n>0?["behind",`Behind by ${days(n)}`]:["ahead",`Ahead by ${days(-n)}`];};
+// Each subject's own ticked hours against what the day-1 plan had done by now. The date beside it is the forecast, which shared slots can move.
+const span2=h=>h<1?`${Math.round(h*60)} minutes`:`${h} hour${h===1?"":"s"}`;
+const plan=g=>{const h=Math.round(g.ahead*2)/2;return g.done===g.topics?["done","Finished"]:h===0?["ontime","On time"]:h<0?["behind",`Behind by ${span2(-h)}`]:["ahead",`Ahead by ${span2(h)}`];};
 const standing=g=>{const [k,label]=plan(g);return `<span data-k="${label}"><i class="pill ${k}">${label}</i></span>`;};
 const link=v=>`<a href="${v.url}" target="_blank" rel="noopener">${v.range}</a>`;
 // Each topic in the block: its hours here out of its whole, and the day it should be finished: "3 of 5.5 hours, until Sun 20 Dec (1/2)", the last part being which of its days this is.
