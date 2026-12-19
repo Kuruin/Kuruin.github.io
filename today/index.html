@@ -151,7 +151,11 @@ function change(fn){
 view.addEventListener("click",e=>{const k=e.target.closest("[data-show]")?.dataset.show; if(!k) return; e.preventDefault(); shown.has(k)?shown.delete(k):shown.add(k); draw();});
 view.addEventListener("change",e=>{
   const {block:k,topic:id,vid}=e.target.dataset, on=e.target.checked;
-  if(vid){const [t,i]=vid.split(":"); return change(()=>P.tickVideo(S,t,i,on,today));}
+  // Ticking a topic's last video finishes the whole topic; unticking one of them opens it again.
+  if(vid){const [t,i]=vid.split(":"), n=P.T[t].n, all=()=>P.videosDone(S,t)===P.VIDS[t].length;
+    return change(()=>{const was=P.dates(S,t).length, full=was===n&&all(); P.tickVideo(S,t,i,on,today);
+      if(on&&all()&&was<n){before[t]=was; P.setDone(S,t,n,today);}
+      else if(!on&&full){P.setDone(S,t,before[t]||0,today); delete before[t];}});}
   if(k) change(()=>{const b=P.schedule(S,today).days[0].blocks.find(b=>b.key===k); if(b&&b.done!==on) P.toggle(S,b,today);}); // a block left over from yesterday is gone: just redraw
   else if(id) change(()=>{if(on){before[id]=P.dates(S,id).length; P.setDone(S,id,P.T[id].n,today);} else {P.setDone(S,id,before[id]||0,today); delete before[id];}});
 });
