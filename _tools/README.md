@@ -18,7 +18,7 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 
 **Rules**
 
-- Aptitude keeps to the calendar: each part has its day in the plan as it stood on Aptitude's Day 1. A part whose day passed undone is a **missed part**: it drops out (the topic shows "N parts missed") and the next topic starts on its own day, so Aptitude's dates only move earlier. Progress is a count per topic, so parts done today fill today's room first, then catch up missed parts (shown as extra), then run ahead. DSA, Spring Boot and Java extras still finish each lesson before the next.
+- Aptitude keeps to the calendar: each part has its day in the plan as it stood on Aptitude's Day 1. A part whose day passed undone is a **missed part**: it drops out (the topic shows "6 hours of it missed") and the next topic starts on its own day, so Aptitude's dates only move earlier. Progress is a count per topic, so parts done today fill today's room first, then catch up missed parts (shown as extra), then run ahead. DSA, Spring Boot and Java extras still finish each lesson before the next.
 
 - Topic ids are saved with the ticks. Never rename or reuse one: retire it instead (`j1` and `j2` are retired).
 - The Ahead / On time / Behind label on each goal compares that subject's own ticked hours with the day-1 plan (`schedule(blank(), START)`), so one subject never moves another's label. The finish date beside it is a forecast, and it does move with other subjects, because they share time slots.

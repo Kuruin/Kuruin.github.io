@@ -168,3 +168,6 @@ console.log("SPLIT OK");
  for(const [g] of P.GOALS) A.equal(P.day1(s,g),d,g);
  for(const g of P.schedule(s,d).goals) A.equal(g.ahead,0,g.id+" on time");
  console.log("START AGAIN OK");}
+// Start again with nothing ticked still moves every goal's Day 1 to today, so nothing counts as missed
+{const s=P.blank(), d="2027-01-05"; A(Object.values(P.schedule(s,d).when).some(w=>w.missed)); P.restartAll(s,d);
+ A(Object.values(P.schedule(s,d).when).every(w=>!w.missed)); for(const [g] of P.GOALS) A.equal(P.day1(s,g),d); console.log("FRESH START OK");}
