@@ -53,6 +53,8 @@ summary svg{width:16px;height:16px;flex:none;color:var(--muted);transition:trans
 details::details-content{height:0;overflow:clip;opacity:0;transition:height 220ms var(--out),opacity 180ms ease-out,content-visibility 220ms allow-discrete}
 details[open]::details-content{height:auto;opacity:1}
 .topic{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 3px;font-size:.95rem;line-height:1.45}
+/* A topic whose days passed with parts undone: those parts dropped out of the plan. */
+.topic small.missed{color:var(--warn)}
 .topic span{transition:color 150ms ease-out} .topic small{display:block;color:var(--muted);font-size:.87rem} .topic em{font-style:normal;color:var(--muted);font-size:.87rem;line-height:1.4rem;white-space:nowrap}
 .extra{padding:8px 3px 20px}
 /* A topic's videos, under it. Each tick counts that video's time as done. */
@@ -85,13 +87,13 @@ details[open]::details-content{height:auto;opacity:1}
   <div id="view"></div>
   <details data-k="sync"><summary><span class="n">Sync with your other devices</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
     <div id="cloud"></div></details>
-  <details data-k="restart"><summary><span class="n">Start aptitude again</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+  <details data-k="restart"><summary><span class="n">Start again</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
     <div id="restart"></div></details>
 </main>
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
 <script src="../sync.js?v=2"></script>
 <script src="videos.js?v=1"></script>
-<script src="plan.js?v=14"></script>
+<script src="plan.js?v=15"></script>
 <script>
 // Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}, d: each restarted goal's Day 1}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
@@ -129,7 +131,7 @@ const len=t=>{const m=Math.round(t/60);return m<60?`${m} m`:`${Math.floor(m/60)}
 const vids=x=>{const v=P.VIDS[x.id]; if(!v) return "";
   return `<ul class="vids">${v.map(([t,sec,yt],i)=>`<li><label class="vid"><input class="box" type="checkbox" data-vid="${x.id}:${i}"${P.videoOn(S,x.id,i)?" checked":""}><span>${yt?`<a href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</span><em>${len(sec)}</em></label></li>`).join("")}</ul>`;};
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done===x.n&&!w.all?`<small>${(l=>`Time done. ${l} video${l===1?"":"s"} left to tick`)(P.VIDS[x.id].length-P.videosDone(S,x.id))}</small>`:w.done&&!w.all?`<small>${Math.round(w.done/x.n*100)}% done</small>`:""}</span><em>${short(w.to)}</em></label>${vids(x)}</li>`;};
+const topic=x=>{const w=R.when[x.id];return `<li><label class="topic"><input class="box" type="checkbox" data-topic="${x.id}"${w.all?" checked":""}><span>${x.name}${x.to?`<small>${link(P.video(x))}</small>`:""}${w.done===x.n&&!w.all?`<small>${(l=>`Time done. ${l} video${l===1?"":"s"} left to tick`)(P.VIDS[x.id].length-P.videosDone(S,x.id))}</small>`:w.done&&!w.all?`<small>${Math.round(w.done/x.n*100)}% done</small>`:""}${w.missed&&!w.all?`<small class="missed">${w.missed} part${w.missed===1?"":"s"} missed: tick here when you catch up</small>`:""}</span><em>${short(w.to)}</em></label>${vids(x)}</li>`;};
 const subject=([k,L])=>`<details data-k="${k}"><summary><span class="n">${L.name}</span><span class="muted small">${L.topics.filter(x=>R.when[x.id].all).length} of ${L.topics.length} topics</span>${CHEV}</summary><ul>${L.topics.map(topic).join("")}</ul>${k==="dsa"?`<p class="muted small extra">Alongside DSA: the Black Book (120+ questions), weekly quizzes and live class questions. Tick those on <a href="/tcs/">the TCS page</a>.</p>`:""}</details>`;
 
 function html(){
@@ -178,16 +180,15 @@ addEventListener("storage",e=>{if([KEY,TCS,null].includes(e.key)) refresh();});
 addEventListener("pageshow",refresh); document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});
 setInterval(()=>{if(!document.hidden) draw();},30000);
 Sync.mount($("cloud"));
-// Restart Aptitude: two steps, with a count, so one tap never clears anything. Synced like any untick.
-const APT=Object.values(P.LANES).filter(L=>L.goal==="tcs").flatMap(L=>L.topics.map(x=>x.id));
-const aptTicks=()=>APT.reduce((a,id)=>a+P.dates(S,id).length+Object.keys(S.w[id]||{}).length,0);
+// Start again: two steps, with a count, so one tap never clears anything.
+const allTicks=()=>Object.keys(P.T).reduce((a,id)=>a+P.dates(S,id).length+Object.keys(S.w[id]||{}).length,0)+Object.keys(S.tcs).filter(id=>!P.T[id]).length+Object.keys(S.x).length;
 let asking=false;
 function drawRestart(){
-  const n=aptTicks(), since=P.day1(S,"tcs");
-  $("restart").innerHTML=!asking?`<p class="muted small" style="padding:0 3px 10px">Clears every Numerical, Reasoning and Verbal tick, here and on /tcs: finished blocks, topics and videos. Today becomes Aptitude’s first day, so it starts On time. DSA, Spring Boot, Java extras and TCS coding keep their ticks. Aptitude has counted from ${long(since)}.</p><div class="restart-ask"><button type="button" class="btn" data-r="ask"${n?"":" disabled"}>Start aptitude again</button></div>${n?"":'<p class="muted small" style="padding:0 3px 14px">Nothing in Aptitude is ticked.</p>'}`
-    :`<p style="padding:0 3px 10px">Clear ${n} Aptitude tick${n===1?"":"s"}? You can’t undo this.</p><div class="restart-ask"><button type="button" class="btn danger" data-r="yes">Clear</button><button type="button" class="btn" data-r="no">Cancel</button></div>`;
+  const n=allTicks();
+  $("restart").innerHTML=!asking?`<p class="muted small" style="padding:0 3px 10px">Clears every tick: every subject’s blocks, topics and videos, the /tcs list and the one-off blocks. Today becomes day 1 for every goal, so each starts On time.</p><div class="restart-ask"><button type="button" class="btn" data-r="ask"${n?"":" disabled"}>Start again</button></div>${n?"":'<p class="muted small" style="padding:0 3px 14px">Nothing is ticked.</p>'}`
+    :`<p style="padding:0 3px 10px">Clear all ${n} tick${n===1?"":"s"}? You can’t undo this.</p><div class="restart-ask"><button type="button" class="btn danger" data-r="yes">Clear everything</button><button type="button" class="btn" data-r="no">Cancel</button></div>`;
 }
-$("restart").addEventListener("click",e=>{const r=e.target.dataset.r; if(!r) return; if(r==="ask") asking=true; else {asking=false; if(r==="yes") change(()=>{P.restart(S,"tcs",today); for(const id of APT){delete before[id]; delete beforeW[id];} delete before.block;});} drawRestart();});
+$("restart").addEventListener("click",e=>{const r=e.target.dataset.r; if(!r) return; if(r==="ask") asking=true; else {asking=false; if(r==="yes") change(()=>{P.restartAll(S,today); for(const k in before) delete before[k]; for(const k in beforeW) delete beforeW[k];});} drawRestart();});
 const draw0=draw; draw=function(){draw0(); drawRestart();};
 draw(); requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
 </script>

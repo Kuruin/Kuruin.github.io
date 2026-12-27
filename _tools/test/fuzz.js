@@ -51,8 +51,9 @@ function run(steps){
       if(a.length>x.n) return fail(`${id} has ${a.length} of ${x.n} pieces`);
       if(w.all&&P.VIDS[id]&&P.videosDone(s,id)<P.VIDS[id].length) return fail(`${id} finished with videos left`);
       if(x.tcs&&!!s.tcs[id]!==w.all) return fail(`${id}: /tcs says ${s.tcs[id]?"done":"not done"}, /today says ${w.all?"done":"not done"}`);
-      const left=x.n-a.length, planned=r.days.flatMap(d=>d.blocks.flatMap(b=>b.parts)).filter(p=>p.x.id===id&&!p.done).length; // every piece not done is planned once
-      if(left!==planned) return fail(`${id}: ${left} pieces left but ${planned} planned`);}
+      const left=x.n-a.length, planned=r.days.flatMap(d=>d.blocks.flatMap(b=>b.parts)).filter(p=>p.x.id===id&&!p.done).length; // every piece not done is planned once, or missed (Aptitude only)
+      if(w.missed&&P.LANES[x.lane].goal!=="tcs") return fail(`${id}: ${w.missed} pieces missed outside Aptitude`);
+      if(left!==planned+w.missed) return fail(`${id}: ${left} pieces left but ${planned} planned and ${w.missed} missed`);}
     if(touched) for(const g of r.goals){const lanes=Object.entries(P.LANES).filter(([,L])=>L.goal===g.id).map(([k])=>k);
       if(!lanes.some(l=>touched.has(l))&&Math.abs(g.ahead-ahead0[g.id])>1e-9) return fail(`${st.join(" ")} moved ${g.id}'s label`);}
   }

@@ -117,7 +117,7 @@ console.log("SPLIT OK");
  A.equal(P.day1(s,"tcs"),d); A.equal(P.day1(s,"dsa"),P.START);
  const g=P.schedule(s,d).goals; A.equal(g.find(g=>g.id==="tcs").ahead,0,"on time on the restart day"); A.equal(g.find(g=>g.id==="dsa").ahead,dsaBefore,"DSA's label doesn't move");
  // the next day, nothing done: behind by exactly what the restart-day plan had for that day
- const plan=P.schedule(P.blank(),d,true).days[0].blocks.filter(b=>["num","rea","ver"].includes(b.lane)).reduce((a,b)=>a+b.parts.reduce((a,p)=>a+p.x.h,0),0);
+ const plan=P.schedule(P.blank(),d,"base").days[0].blocks.filter(b=>["num","rea","ver"].includes(b.lane)).reduce((a,b)=>a+b.parts.reduce((a,p)=>a+p.x.h,0),0);
  A.equal(P.schedule(s,P.add(d,1)).goals.find(g=>g.id==="tcs").ahead,-plan);
  // doing the restart day's Aptitude blocks keeps it on time
  const s2=JSON.parse(JSON.stringify(s)); for(const b of P.schedule(s2,d).days[0].blocks.filter(b=>["num","rea","ver"].includes(b.lane))) P.toggle(s2,P.schedule(s2,d).days[0].blocks.find(x=>x.key===b.key),d);
@@ -127,3 +127,44 @@ console.log("SPLIT OK");
  // restarting twice moves Day 1 again
  P.restart(s,"tcs",P.add(d,3)); A.equal(P.day1(s,"tcs"),P.add(d,3));
  console.log("RESTART OK");}
+
+// Missed parts: an Aptitude part whose day in the Day 1 plan has passed undone drops out of the plan.
+// The next topic starts on its own day, so Aptitude's dates only ever move earlier. DSA, Spring Boot and Java extras still wait.
+{const APT=["num","rea","ver"], base=P.schedule(P.blank(),P.START,true), at=day=>base.days.find(x=>x.day===day);
+ const key=b=>b.parts.map(p=>p.x.id).join(); // which topics, and how many parts of each
+ for(const d of [P.add(P.START,1),P.add(P.START,5),P.add(P.START,13)]){
+   const r=P.schedule(P.blank(),d);
+   // nothing done: today's Aptitude blocks are exactly what the Day 1 plan had for today
+   for(const l of APT){const now=r.days[0].blocks.find(b=>b.lane===l), then=at(d).blocks.find(b=>b.lane===l); A.equal(now&&key(now),then&&key(then),d+" "+l);}
+   // and the dates never move later
+   A.equal(r.goals.find(g=>g.id==="tcs").eta,P.planned.tcs,d);
+   for(const l of APT) for(const x of P.LANES[l].topics){const w=r.when[x.id], late=base.days.filter(y=>y.day<d).flatMap(y=>y.blocks.flatMap(b=>b.parts)).filter(p=>p.x.id===x.id).length;
+     A.equal(w.missed,late,d+" "+x.id+" missed"); if(w.missed) A(w.to,x.id+" has a date");}
+   // DSA waits: its first lesson is still first
+   A.equal(r.days[0].blocks.find(b=>b.lane==="dsa").parts[0].x.id,"d1",d);
+ }
+ // done parts are never missed; ticking a missed topic finishes it
+ {const s=P.blank(), d=P.add(P.START,5); P.setDone(s,"n1",2,P.START);
+  const r=P.schedule(s,d); A.equal(r.when.n1.missed,P.T.n1.n-2-r.days.flatMap(x=>x.blocks.flatMap(b=>b.parts)).filter(p=>p.x.id==="n1"&&!p.done).length);
+  P.setDone(s,"n1",P.T.n1.n,d); const r2=P.schedule(s,d); A.equal(r2.when.n1.missed,0); A(r2.when.n1.done===P.T.n1.n);}
+ // finishing early still pulls the next topic forward
+ {const s=P.blank(); P.setDone(s,"n1",P.T.n1.n,P.START); const b=P.schedule(s,P.add(P.START,1)).days[0].blocks.find(b=>b.lane==="num"); A.equal(b.parts[0].x.id,"n2");}
+ // after a restart, missed parts count from the new Day 1
+ {const s=P.blank(), d=P.add(P.START,10); P.restart(s,"tcs",d); const r=P.schedule(s,d); for(const l of APT) for(const x of P.LANES[l].topics) A.equal(r.when[x.id].missed,0,x.id);
+  A.equal(P.schedule(s,P.add(d,2)).goals.find(g=>g.id==="tcs").eta,P.schedule(P.blank(),d,"base").goals.find(g=>g.id==="tcs").eta);}
+ // fuzz finds: ticking a block on a day with missed parts before it, and catching up a missed topic, both keep one tap flipping the block
+ for(const [d,steps] of [["2027-01-02",[]],["2026-12-29",[["toggle",4],["video","o3",0]]],["2026-12-31",[["topic","o6"],["video","o3",0]]]]){const s=P.blank(),mem={}, bs=()=>P.schedule(s,d).days[0].blocks.filter(b=>b.parts.length);
+   for(const st of steps) st[0]==="toggle"?P.toggle(s,bs()[st[1]],d,mem):st[0]==="topic"?(P.VIDS[st[1]].forEach((_,j)=>P.tickVideo(s,st[1],j,true,d)),P.setDone(s,st[1],P.T[st[1]].n,d)):P.tapVideo(s,st[1],st[2],true,d,mem);
+   for(const i of bs().keys()){const b=bs()[i], was=b.done; P.toggle(s,b,d,mem); A.notEqual(bs()[i].done,was,d+" "+b.key); P.toggle(s,bs()[i],d,mem); A.equal(bs()[i].done,was,d+" "+b.key+" back");}}
+ // catching up a missed topic shows as extra work, so today's planned topic keeps its block
+ {const s=P.blank(), d="2026-12-29"; const own=P.schedule(s,d).days[0].blocks.find(b=>b.lane==="ver"); P.setDone(s,"o3",P.T.o3.n,d);
+  const b=P.schedule(s,d).days[0].blocks.find(b=>b.lane==="ver"); A.deepEqual(b.parts.filter(p=>!p.extra).map(p=>p.x.id),own.parts.map(p=>p.x.id)); A(b.parts.some(p=>p.extra&&p.x.id==="o3"));}
+ console.log("MISSED OK");}
+
+// Start again: every tick goes, here and on /tcs (TCS coding included), and every goal counts from today, so each starts On time.
+{const s=P.blank(), d="2027-01-05"; P.setDone(s,"n2",P.T.n2.n,P.START); P.tickVideo(s,"n3",0,true,P.START); P.setDone(s,"d4",1,P.START); P.setDone(s,"k1",1,P.START); s.tcs.c5=P.START; s.tcs.c3=P.START; s.x["2026-12-18@22.5"]=1;
+ P.restartAll(s,d);
+ for(const id in P.T) A.equal(P.dates(s,id).length,0,id); A.deepEqual(s.tcs,{}); A.deepEqual(s.x,{}); A.deepEqual(s.w,{});
+ for(const [g] of P.GOALS) A.equal(P.day1(s,g),d,g);
+ for(const g of P.schedule(s,d).goals) A.equal(g.ahead,0,g.id+" on time");
+ console.log("START AGAIN OK");}

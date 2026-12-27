@@ -83,15 +83,32 @@ const Plan=(()=>{
   // Every day from today until nothing is left.
   // The plan as it stood on day 1, with nothing ticked: what each subject should have covered by a given day.
   // A goal can have its own Day 1, saved as s.d[goal] when it restarts. Its label compares with the plan as it stood that day.
-  const BASE={}; const baseline=day=>BASE[day]??=schedule(blank(),day,true);
+  const BASE={}; const baseline=day=>BASE[day]??=schedule(blank(),day,"base");
   const day1=(s,goal)=>{const d=s.d?.[goal]; return isDate(d)&&d>START?d:START;};
+  // isBase: true leaves out the Ahead / Behind labels; "base" also plans every part, as the Day 1 plan does.
   function schedule(s,today,isBase){
     const q={}, when={}, finish={};
-    for(const [k,L] of Object.entries(LANES)){ q[k]=[]; finish[k]=null;
+    // Aptitude keeps to the calendar: each part has its day in the plan as it stood on Aptitude's Day 1.
+    // A part whose day has passed undone is missed: it drops out, so the next topic starts on its own day.
+    const due={}, last={};
+    if(isBase!=="base") for(const d of baseline(day1(s,"tcs")).days) for(const b of d.blocks) if(LANES[b.lane]?.goal==="tcs") for(const p of b.parts){due[p.x.id+":"+p.i]=d.day; last[p.x.id]=d.day;}
+    const lateQ={};
+    for(const [k,L] of Object.entries(LANES)){ q[k]=[]; lateQ[k]=[]; finish[k]=null;
       for(const x of L.topics){ const a=dates(s,x.id);
         a.forEach(d=>{if(!finish[k]||d>finish[k]) finish[k]=d;});
-        for(let i=0;i<x.n;i++) if(a[i]===undefined||a[i]===today) q[k].push({x,i,done:a[i]===today});
-        when[x.id]={from:a[0],to:a.length===x.n?a.at(-1):null,done:a.length,all:a.length===x.n&&allVideos(s,x.id),days:[...new Set(a)].sort()}; }
+        // Progress is a count, so for Aptitude the topic's days give it room, not particular parts. Parts done today fill today's room first,
+        // then catch up missed parts (shown as extra, so they never take today's planned work's place), then run ahead into later days.
+        // What still fits in its days is planned; the rest is missed.
+        let missed=0, room=x.n, late=0;
+        if(isBase!=="base"&&L.goal==="tcs"){
+          let F=0, T=0; for(let i=0;i<x.n;i++){const d=due[x.id+":"+i]; if(d>=today) F++; if(d===today) T++;}
+          const D=a.filter(d=>d===today).length, r0=x.n-a.length+D, M0=Math.max(0,r0-F), pt=Math.min(D,T); late=Math.min(D-pt,M0);
+          room=F-D+late; missed=M0-late;
+        }
+        let k2=0; for(let i=0;i<x.n;i++){
+          if(a[i]===today){(k2++<late?lateQ[k]:q[k]).push({x,i,done:true});}
+          else if(a[i]===undefined&&i<a.length+room) q[k].push({x,i,done:false});}
+        when[x.id]={from:a[0],to:a.length===x.n?a.at(-1):null,done:a.length,all:a.length===x.n&&allVideos(s,x.id),days:[...new Set(a)].sort(),missed}; }
       // Plan order, so a piece done today sits where it was planned and never pushes planned work out of a block. Done pieces that fall outside today's blocks join the subject's last block below.
     }
     const days=[]; let day=today<START?START:today;
@@ -109,12 +126,13 @@ const Plan=(()=>{
         blocks.push({...base,lane,parts,done:parts.every(p=>p.done)});
       }
       if(n===0) for(const k in q){ // anything extra finished today joins that subject's last block
-        const extra=q[k].filter(p=>p.done); if(!extra.length) continue; q[k]=q[k].filter(p=>!p.done);
+        const extra=[...lateQ[k],...q[k].filter(p=>p.done)]; if(!extra.length) continue; q[k]=q[k].filter(p=>!p.done);
         const b=blocks.filter(b=>b.lane===k).at(-1); if(b) b.parts.push(...extra.map(p=>({...p,extra:true}))); // shown with the block, but tapping the block leaves them alone
       }
       for(const b of blocks) for(const p of b.parts) if(!p.done){const w=when[p.x.id]; w.from??=day; w.to=day; if(w.days.at(-1)!==day) w.days.push(day); if(!finish[b.lane]||day>finish[b.lane]) finish[b.lane]=day;}
       days.push({day,blocks});
     }
+    for(const id in when) if(when[id].missed&&!when[id].to) when[id].to=last[id]; // a topic with missed parts ends on its last planned day
     const goals=GOALS.map(([id,name])=>{const ls=Object.entries(LANES).filter(([,L])=>L.goal===id), xs=ls.flatMap(([,L])=>L.topics);
       // ahead: hours this subject is ahead (+) or behind (-) of the day-1 plan. Only its own ticks count. Today's planned work done today is on time; more is ahead.
       let ahead=0;
@@ -132,6 +150,11 @@ const Plan=(()=>{
     for(const L of Object.values(LANES)) if(L.goal===goal) for(const x of L.topics){delete s.p[x.id]; if(s.w) delete s.w[x.id]; if(s.tcs) delete s.tcs[x.id];}
     (s.d??={})[goal]=today;
   }
+  // Start again: clear every tick, of every goal, including /tcs and one-off blocks, and make today every goal's Day 1.
+  function restartAll(s,today){
+    for(const [g] of GOALS) restart(s,g,today);
+    for(const k of ["p","w","tcs","x"]) if(s[k]) for(const id in s[k]) if(id!=="v") delete s[k][id];
+  }
   // mem (optional, the page's memory): unticking a block straight after ticking it puts back exactly what was there.
   function toggle(s,b,today,mem){
     if(!b.parts.length){ if(b.done) delete s.x[b.key]; else s.x[b.key]=1; return; }
@@ -146,7 +169,9 @@ const Plan=(()=>{
     // Ticked videos count as done time and stay ticked. Only if that time alone still fills the block do its videos come off, latest first, so one tap always unticks it.
     if(b.done) for(let guard=0;guard<99;guard++){
       const now=schedule(s,today,true).days[0].blocks.find(x=>x.key===b.key), id=ids.findLast(id=>ticks(s,id).length);
-      if(!now||!now.done||!id) break;
+      if(!now||!now.done) break;
+      if(!id){ // Aptitude: parts done today fill today's room before catching up, so take off today's parts one at a time until the block is open
+        const t=ids.findLast(id=>dates(s,id).includes(today)); if(!t) break; setDone(s,t,dates(s,t).length-1,today); continue;}
       const [i]=ticks(s,id).sort((a,c)=>a[1]<c[1]?1:a[1]>c[1]?-1:c[0]-a[0])[0]; tickVideo(s,id,i,false,today);
     }
   }
@@ -188,6 +213,6 @@ const Plan=(()=>{
     for(const id in OLD) if(Array.isArray(p[id])&&T[id]){const a=p[id].filter(isDate), k=a.length>=OLD[id]?T[id].n:Math.floor(a.length/OLD[id]*T[id].n); q[id]=[...a,...Array(T[id].n).fill(a.at(-1))].slice(0,k); if(!k) delete q[id];}
     return q;};
   const planned=Object.fromEntries(schedule(blank(),START).goals.map(g=>[g.id,g.eta]));
-  return {restart,day1,VIDS,tickVideo,tapVideo,videosDone,videoOn,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
+  return {restart,restartAll,day1,VIDS,tickVideo,tapVideo,videosDone,videoOn,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
 })();
 if(typeof module!=="undefined") module.exports=Plan;
