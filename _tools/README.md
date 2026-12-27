@@ -6,7 +6,7 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 
 - `today/plan.js` is the scheduling engine: subjects, topics, time slots, and `schedule()`, which plans every day from today over what's left. It works in Node too, which is how the tests run it.
 - `today/videos.js` lists every course video under its topic: `[title, seconds, youtubeId?]`. **Generated**: rebuild it, never hand-edit it. Topic minutes come from these lists.
-- `today/index.html` draws the day. `today-test/index.html` is a test copy where Aptitude (Numerical, Reasoning, Verbal) follows New Sankalp 10.0 (course 904947): it loads `../today/plan.js` and its own generated `today-test/videos.js`, saves to its own keys (`today-test-plan-v1`, `today-test-tcs-v1`), has no sync, and has the "Start aptitude again" box. `tcs/index.html` is the syllabus checklist.
+- `today/index.html` draws the day. `today-test/index.html` is a test copy where Aptitude (Numerical, Reasoning, Verbal) follows New Sankalp 10.0 (course 904947): it loads `../today/plan.js` and its own generated `today-test/videos.js`, saves to its own keys (`today-test-plan-v1`, `today-test-tcs-v1`), has no sync, and, like /today, has the "Start aptitude again" box. `tcs/index.html` is the syllabus checklist.
 - `sync.js` (site root) keeps ticks the same on every device through one fixed code (`PREP-XXXX`), saved in Firebase under `/sync/<code>`. The database link is at the top of `sync.js`. The database rules, set in the Firebase console (project kuruin-prep), allow reads and writes only at `/sync/<code>`.
 
 **Saved ticks** (browser storage, shared by both pages):
@@ -14,7 +14,7 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 - `today-plan-v1`: `{p: finished pieces per topic, x: one-off blocks, w: ticked videos per topic}`
 - `tcs-syllabus-v1`: `{topicId: date}`. A finished TCS topic is stored here, so /today and /tcs agree.
 - `sync-v1`: this device's sync code and state.
-- `d` (in the plan key, /today-test only so far): `{goal: date}`, a goal's **Day 1** after a restart. `restart(s, goal, today)` clears every tick of that goal's topics and sets it; its Ahead / On time / Behind label then compares with the plan as it stood that day. /today-test restarts Aptitude on its first visit, because video ticks are saved by position and the lists differ.
+- `d` (in the plan key, synced on /today): `{goal: date}`, a goal's **Day 1** after a restart. `restart(s, goal, today)` clears every tick of that goal's topics and sets it; its Ahead / On time / Behind label then compares with the plan as it stood that day. /today-test restarts Aptitude on its first visit, because video ticks are saved by position and the lists differ.
 
 **Rules**
 

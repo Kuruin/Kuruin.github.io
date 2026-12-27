@@ -79,22 +79,25 @@ details[open]::details-content{height:auto;opacity:1}
   .ready dd>*{transform:none!important}
   details::details-content{transition:opacity 150ms ease-out,content-visibility 150ms allow-discrete}
 }
+.restart-ask{display:flex;flex-wrap:wrap;gap:8px;padding:4px 3px 12px} .btn.danger{border-color:var(--warn);color:var(--warn)}
 </style>
 <main>
   <div id="view"></div>
   <details data-k="sync"><summary><span class="n">Sync with your other devices</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
     <div id="cloud"></div></details>
+  <details data-k="restart"><summary><span class="n">Start aptitude again</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+    <div id="restart"></div></details>
 </main>
 <!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
 <script src="../sync.js?v=2"></script>
 <script src="videos.js?v=1"></script>
 <script src="plan.js?v=14"></script>
 <script>
-// Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}}. Finished TCS topics live in /tcs's own key, so both pages agree.
+// Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}, d: each restarted goal's Day 1}. Finished TCS topics live in /tcs's own key, so both pages agree.
 const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
 const isObj=d=>d&&typeof d==="object"&&!Array.isArray(d), isDay=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s);
 const get=k=>{try{const d=JSON.parse(localStorage.getItem(k));return isObj(d)?d:{};}catch{return {};}};
-const read=()=>{const d=get(KEY);return {p:isObj(d.p)?P.upgrade(d.p):{v:2},x:isObj(d.x)?d.x:{},w:isObj(d.w)?d.w:{},tcs:get(TCS)};};
+const read=()=>{const d=get(KEY);return {p:isObj(d.p)?P.upgrade(d.p):{v:2},x:isObj(d.x)?d.x:{},w:isObj(d.w)?d.w:{},d:isObj(d.d)?d.d:{},tcs:get(TCS)};};
 // Before the plan starts, the page shows its first day.
 const current=()=>{const d=P.dayOf(new Date());return d<P.START?P.START:d;}, waiting=()=>P.gap(P.dayOf(new Date()),P.START);
 let S=read(), R, today=current(), blocked=false;
@@ -153,7 +156,7 @@ function draw(){
 function change(fn){
   if(!blocked) S=read(); // another tab may have changed the ticks
   today=current(); fn();
-  try{localStorage.setItem(KEY,JSON.stringify({p:{...S.p,v:2},x:S.x,w:S.w})); localStorage.setItem(TCS,JSON.stringify(S.tcs)); blocked=false; Sync.changed();}catch{blocked=true;}
+  try{localStorage.setItem(KEY,JSON.stringify({p:{...S.p,v:2},x:S.x,w:S.w,d:S.d})); localStorage.setItem(TCS,JSON.stringify(S.tcs)); blocked=false; Sync.changed();}catch{blocked=true;}
   draw();
 }
 // A videos button inside a block opens its list; it doesn't tick the block.
@@ -175,6 +178,17 @@ addEventListener("storage",e=>{if([KEY,TCS,null].includes(e.key)) refresh();});
 addEventListener("pageshow",refresh); document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});
 setInterval(()=>{if(!document.hidden) draw();},30000);
 Sync.mount($("cloud"));
+// Restart Aptitude: two steps, with a count, so one tap never clears anything. Synced like any untick.
+const APT=Object.values(P.LANES).filter(L=>L.goal==="tcs").flatMap(L=>L.topics.map(x=>x.id));
+const aptTicks=()=>APT.reduce((a,id)=>a+P.dates(S,id).length+Object.keys(S.w[id]||{}).length,0);
+let asking=false;
+function drawRestart(){
+  const n=aptTicks(), since=P.day1(S,"tcs");
+  $("restart").innerHTML=!asking?`<p class="muted small" style="padding:0 3px 10px">Clears every Numerical, Reasoning and Verbal tick, here and on /tcs: finished blocks, topics and videos. Today becomes Aptitude’s first day, so it starts On time. DSA, Spring Boot, Java extras and TCS coding keep their ticks. Aptitude has counted from ${long(since)}.</p><div class="restart-ask"><button type="button" class="btn" data-r="ask"${n?"":" disabled"}>Start aptitude again</button></div>${n?"":'<p class="muted small" style="padding:0 3px 14px">Nothing in Aptitude is ticked.</p>'}`
+    :`<p style="padding:0 3px 10px">Clear ${n} Aptitude tick${n===1?"":"s"}? You can’t undo this.</p><div class="restart-ask"><button type="button" class="btn danger" data-r="yes">Clear</button><button type="button" class="btn" data-r="no">Cancel</button></div>`;
+}
+$("restart").addEventListener("click",e=>{const r=e.target.dataset.r; if(!r) return; if(r==="ask") asking=true; else {asking=false; if(r==="yes") change(()=>{P.restart(S,"tcs",today); for(const id of APT){delete before[id]; delete beforeW[id];} delete before.block;});} drawRestart();});
+const draw0=draw; draw=function(){draw0(); drawRestart();};
 draw(); requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
 </script>
 </html>
