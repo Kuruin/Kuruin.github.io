@@ -1,4 +1,4 @@
-# /today, /tcs and their tools
+# /today, /today-test, /tcs and their tools
 
 GitHub Pages skips folders starting with `_`, so nothing here is published.
 
@@ -6,7 +6,7 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 
 - `today/plan.js` is the scheduling engine: subjects, topics, time slots, and `schedule()`, which plans every day from today over what's left. It works in Node too, which is how the tests run it.
 - `today/videos.js` lists every course video under its topic: `[title, seconds, youtubeId?]`. **Generated**: rebuild it, never hand-edit it. Topic minutes come from these lists.
-- `today/index.html` draws the day. `tcs/index.html` is the syllabus checklist.
+- `today/index.html` draws the day. `today-test/index.html` is a test copy where Aptitude (Numerical, Reasoning, Verbal) follows New Sankalp 10.0 (course 904947): it loads `../today/plan.js` and its own generated `today-test/videos.js`, saves to its own keys (`today-test-plan-v1`, `today-test-tcs-v1`), has no sync, and has the "Start aptitude again" box. `tcs/index.html` is the syllabus checklist.
 - `sync.js` (site root) keeps ticks the same on every device through one fixed code (`PREP-XXXX`), saved in Firebase under `/sync/<code>`. The database link is at the top of `sync.js`. The database rules, set in the Firebase console (project kuruin-prep), allow reads and writes only at `/sync/<code>`.
 
 **Saved ticks** (browser storage, shared by both pages):
@@ -14,6 +14,7 @@ GitHub Pages skips folders starting with `_`, so nothing here is published.
 - `today-plan-v1`: `{p: finished pieces per topic, x: one-off blocks, w: ticked videos per topic}`
 - `tcs-syllabus-v1`: `{topicId: date}`. A finished TCS topic is stored here, so /today and /tcs agree.
 - `sync-v1`: this device's sync code and state.
+- `d` (in the plan key, /today-test only so far): `{goal: date}`, a goal's **Day 1** after a restart. `restart(s, goal, today)` clears every tick of that goal's topics and sets it; its Ahead / On time / Behind label then compares with the plan as it stood that day. /today-test restarts Aptitude on its first visit, because video ticks are saved by position and the lists differ.
 
 **Rules**
 
@@ -40,10 +41,10 @@ Turn on the pre-commit hook once per clone: `git config core.hooksPath .githooks
 
 Run these when a course adds or changes videos, then check `git diff today/videos.js`:
 
-1. `node _tools/cm-walk.js` lists every Campus Monk video into `data/cm-videos.txt`. It uses the course's public preview API, so no login is needed: `api.classplusapp.com/v2/course/preview/content/list/<course token>?folderId=<id>&limit=50&offset=<n>`. The root folder is `folderId=0`. Items with `contentType` 1 are folders and 2 are videos, with `duration` as `HH:MM:SS`. Course page: https://bfwhv.courses.store/courses/843502.
+1. `node _tools/cm-walk.js` lists every Campus Monk video into `data/cm-videos.txt`; `node _tools/cm-walk.js sankalp` lists New Sankalp 10.0's into `data/cm-sankalp-videos.txt`. It uses the course's public preview API, so no login is needed: `api.classplusapp.com/v2/course/preview/content/list/<course token>?folderId=<id>&limit=50&offset=<n>`. The root folder is `folderId=0`. Items with `contentType` 1 are folders and 2 are videos, with `duration` as `HH:MM:SS`. Course page: https://bfwhv.courses.store/courses/843502.
 2. `node _tools/fetch-dsa.js` reads the DSA course (https://perryvegehan.github.io/PWP_2_Months/, the `const DATA =` line in its source) into `data/dsa-data.json`, and each video's length from its YouTube page (`"lengthSeconds"`) into `data/dsa-len.txt`. It fetches only missing lengths, so re-run it after failures.
-3. `node _tools/make-videos.js` writes `today/videos.js`. Its `RULES` list maps course folders and video titles to topic ids. It throws if a rule matches nothing, which usually means a course folder was renamed. DSA `d1` is sprint days 1–3; `d4`–`d60` are one sprint day each.
+3. `node _tools/make-videos.js` writes `today/videos.js`; `node _tools/make-videos.js sankalp` writes `today-test/videos.js` with its own rules (`SANKALP`). Its `RULES` list maps course folders and video titles to topic ids. It throws if a rule matches nothing, which usually means a course folder was renamed. DSA `d1` is sprint days 1–3; `d4`–`d60` are one sprint day each.
 
-Then raise `videos.js?v=` in `today/index.html`, and run the plan tests.
+Then raise `videos.js?v=` in `today/index.html` (or `today-test/index.html`), and run the plan tests.
 
 Sizing, in `plan.js`: a TCS topic needs its video time × 1.5 (practice), plus any fixed time for topics without videos, in 30-minute pieces. A DSA lesson needs its video time + 20 minutes per problem.

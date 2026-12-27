@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
-<title>Today (test)</title>
+<title>Today (New Sankalp test)</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@600&display=swap">
 <style>
@@ -80,40 +80,25 @@ details[open]::details-content{height:auto;opacity:1}
   .ready dd>*{transform:none!important}
   details::details-content{transition:opacity 150ms ease-out,content-visibility 150ms allow-discrete}
 }
-/* PROTOTYPE, throw away: the comparison, the restart box and the variant bar. Only shown with ?variant= in the address. */
-.proto{margin:0 0 40px;padding:16px;border:1px dashed var(--accent);border-radius:12px;font-size:.9rem}
-.proto h2{margin:0 0 6px;font-size:1.05rem} .proto table{width:100%;border-collapse:collapse;margin:10px 0} .proto td,.proto th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top} .proto th{font-weight:500;color:var(--muted);font-size:.8rem}
-.proto td.n{text-align:right;white-space:nowrap} .proto .up{color:var(--warn)} .proto .down{color:var(--good)} .proto details{border:0} .proto summary{min-height:44px}
+.testnote{margin:0 0 24px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:.87rem}
 .restart-ask{display:flex;flex-wrap:wrap;gap:8px;padding:4px 3px 12px} .btn.danger{border-color:var(--warn);color:var(--warn)}
-.pbar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;border-radius:16px;background:#111;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:.85rem;max-width:calc(100vw - 24px)}
-.pbar .row{display:flex;align-items:center;gap:10px} .pbar button{font:inherit;color:#fff;background:#2a2a2a;border:0;border-radius:10px;min-height:36px;padding:0 12px;cursor:pointer} .pbar .ticks{color:#bbb;font-size:.78rem;text-align:center}
 </style>
 <main>
-  <div id="proto"></div>
+  <p class="testnote muted">Test version of <a href="../today/">/today</a>: Numerical, Reasoning and Verbal follow New Sankalp 10.0. Ticks here are separate from /today and stay on this device.</p>
   <div id="view"></div>
-  <details data-k="sync" hidden><summary><span class="n">Sync with your other devices</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
-    <div id="cloud"></div></details>
-  <details data-k="restart" id="restartbox" hidden><summary><span class="n">Start TCS again</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+  <details data-k="restart"><summary><span class="n">Start aptitude again</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
     <div id="restart"></div></details>
 </main>
-<!-- Raise v whenever plan.js changes, so a browser never pairs this page with an old copy. -->
+<!-- Raise v whenever plan.js or videos.js changes, so a browser never pairs this page with an old copy. -->
+<script src="videos.js?v=1"></script>
+<script src="../today/plan.js?v=14"></script>
 <script>
-// PROTOTYPE, throw away. ?variant=A plans TCS from the old Campus Monk course; ?variant=B from New Sankalp 10.0's recorded content.
-// In a variant, ticks live in memory only (gone on reload), and sync is off, so nothing real is touched.
-window.PROTO=new URLSearchParams(location.search).get("variant")==="B"?"B":"A"; // /today-test/ is always a test page: never your real ticks
-if(PROTO){
-  const mem=new Map(), store={getItem:k=>mem.has(k)?mem.get(k):null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k),clear:()=>mem.clear(),key:i=>[...mem.keys()][i]??null,get length(){return mem.size;}};
-  Object.defineProperty(window,"localStorage",{value:store,configurable:true});
-}
-document.write('<script src="'+(PROTO==="B"?"videos.prototype-sankalp.js?v=1":"../today/videos.js?v=1")+'"><\/script>'+(PROTO?'<script src="prototype-compare.js?v=1"><\/script>':""));
-</script>
-<script src="../today/plan.js?v=13"></script>
-<script>
-// Ticks: today-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}}. Finished TCS topics live in /tcs's own key, so both pages agree.
-const P=Plan, KEY="today-plan-v1", TCS="tcs-syllabus-v1", $=id=>document.getElementById(id), view=$("view");
+// Ticks: today-test-plan-v1 = {p: finished blocks per topic, x: one-off blocks, w: ticked videos per topic, {index: date}, d: each restarted goal's Day 1}.
+// Kept apart from /today's ticks, because the video lists differ and video ticks are saved by position. No sync here.
+const P=Plan, KEY="today-test-plan-v1", TCS="today-test-tcs-v1", $=id=>document.getElementById(id), view=$("view");
 const isObj=d=>d&&typeof d==="object"&&!Array.isArray(d), isDay=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s);
 const get=k=>{try{const d=JSON.parse(localStorage.getItem(k));return isObj(d)?d:{};}catch{return {};}};
-const read=()=>{const d=get(KEY);return {p:isObj(d.p)?P.upgrade(d.p):{v:2},x:isObj(d.x)?d.x:{},w:isObj(d.w)?d.w:{},tcs:get(TCS)};};
+const read=()=>{const d=get(KEY);return {p:isObj(d.p)?P.upgrade(d.p):{v:2},x:isObj(d.x)?d.x:{},w:isObj(d.w)?d.w:{},d:isObj(d.d)?d.d:{},tcs:get(TCS)};};
 // Before the plan starts, the page shows its first day.
 const current=()=>{const d=P.dayOf(new Date());return d<P.START?P.START:d;}, waiting=()=>P.gap(P.dayOf(new Date()),P.START);
 let S=read(), R, today=current(), blocked=false;
@@ -172,7 +157,7 @@ function draw(){
 function change(fn){
   if(!blocked) S=read(); // another tab may have changed the ticks
   today=current(); fn();
-  try{localStorage.setItem(KEY,JSON.stringify({p:{...S.p,v:2},x:S.x,w:S.w})); localStorage.setItem(TCS,JSON.stringify(S.tcs)); blocked=false; if(!PROTO) Sync.changed();}catch{blocked=true;}
+  try{localStorage.setItem(KEY,JSON.stringify({p:{...S.p,v:2},x:S.x,w:S.w,d:S.d})); localStorage.setItem(TCS,JSON.stringify(S.tcs)); blocked=false;}catch{blocked=true;}
   draw();
 }
 // A videos button inside a block opens its list; it doesn't tick the block.
@@ -193,42 +178,19 @@ const refresh=()=>{if(!blocked) S=read(); draw();};
 addEventListener("storage",e=>{if([KEY,TCS,null].includes(e.key)) refresh();});
 addEventListener("pageshow",refresh); document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});
 setInterval(()=>{if(!document.hidden) draw();},30000);
-
-
-// PROTOTYPE, throw away: everything below.
-// TCS here means the TCS goal: Numerical, Reasoning and Verbal. The TCS coding topics (c1, c5…) sit in DSA and are left alone.
-const TCSL=["num","rea","ver"], tcsIds=()=>TCSL.flatMap(k=>P.LANES[k].topics.map(x=>x.id));
-const tickCount=ids=>ids.reduce((a,id)=>a+P.dates(S,id).length+Object.keys(S.w[id]||{}).length,0);
+// Restart Aptitude: two steps, with a count, so one tap never clears anything.
+const APT=Object.values(P.LANES).filter(L=>L.goal==="tcs").flatMap(L=>L.topics.map(x=>x.id));
+const aptTicks=()=>APT.reduce((a,id)=>a+P.dates(S,id).length+Object.keys(S.w[id]||{}).length,0);
 let asking=false;
 function drawRestart(){
-  const n=tickCount(tcsIds()), el=$("restart");
-  el.innerHTML=!asking?`<p class="muted small" style="padding:0 3px 10px">Clears every tick in Numerical, Reasoning and Verbal, here and on /tcs: finished blocks, topics and videos. DSA, Spring Boot and Java extras keep their ticks.</p><div class="restart-ask"><button type="button" class="btn" data-r="ask"${n?"":" disabled"}>Start TCS again</button></div>${n?"":'<p class="muted small" style="padding:0 3px 14px">Nothing in TCS is ticked yet.</p>'}`
-    :`<p style="padding:0 3px 10px">Clear ${n} TCS tick${n===1?"":"s"}? You can't undo this.</p><div class="restart-ask"><button type="button" class="btn danger" data-r="yes">Clear TCS ticks</button><button type="button" class="btn" data-r="no">Cancel</button></div>`;
+  const n=aptTicks(), since=P.day1(S,"tcs");
+  $("restart").innerHTML=!asking?`<p class="muted small" style="padding:0 3px 10px">Clears every Numerical, Reasoning and Verbal tick: finished blocks, topics and videos. Today becomes Aptitude’s first day, so it starts On time. DSA, Spring Boot, Java extras and TCS coding keep their ticks. Aptitude has counted from ${long(since)}.</p><div class="restart-ask"><button type="button" class="btn" data-r="ask"${n?"":" disabled"}>Start aptitude again</button></div>${n?"":'<p class="muted small" style="padding:0 3px 14px">Nothing in Aptitude is ticked.</p>'}`
+    :`<p style="padding:0 3px 10px">Clear ${n} Aptitude tick${n===1?"":"s"}? You can’t undo this.</p><div class="restart-ask"><button type="button" class="btn danger" data-r="yes">Clear</button><button type="button" class="btn" data-r="no">Cancel</button></div>`;
 }
-function restartTCS(){change(()=>{for(const id of tcsIds()){delete S.p[id]; delete S.w[id]; delete S.tcs[id]; delete before[id]; delete beforeW[id];} delete before.block;});}
-function protoTicks(){const g=k=>tickCount(P.LANES[k].topics.map(x=>x.id)); return `Ticks: Numerical ${g("num")} · Reasoning ${g("rea")} · Verbal ${g("ver")} · DSA ${g("dsa")} · Spring Boot ${g("sb")} · Java extras ${g("more")} · /tcs topics ${Object.keys(S.tcs).length}`;}
-function sample(){change(()=>{const t=today; P.setDone(S,"n2",P.T.n2.n,t); P.setDone(S,"r3",P.T.r3.n,t); P.tickVideo(S,"n3",0,true,t); P.tickVideo(S,"o1",1,true,t); P.setDone(S,"d4",1,t); P.setDone(S,"k1",1,t);});}
-function protoInit(){
-  $("restartbox").hidden=false; document.querySelector("main").style.paddingBottom="180px"; // room under the variant bar
-  const L={A:"A · Old course (843502)",B:"B · New Sankalp 10.0 (904947)"}, go=v=>{const u=new URL(location.href); u.searchParams.set("variant",v); location.replace(u);};
-  const bar=document.createElement("div"); bar.className="pbar"; bar.innerHTML=`<div class="row"><button type="button" data-p="prev" aria-label="Previous variant">←</button><b>${L[PROTO]||PROTO}</b><button type="button" data-p="next" aria-label="Next variant">→</button><button type="button" data-p="sample">Add sample ticks</button></div><div class="ticks" id="pticks"></div>`;
-  document.body.append(bar);
-  bar.addEventListener("click",e=>{const p=e.target.dataset.p; if(p==="prev"||p==="next") go(PROTO==="A"?"B":"A"); if(p==="sample") sample();});
-  addEventListener("keydown",e=>{if(e.target.closest("input,textarea,[contenteditable]")) return; if(e.key==="ArrowLeft"||e.key==="ArrowRight") go(PROTO==="A"?"B":"A");});
-  $("restart").addEventListener("click",e=>{const r=e.target.dataset.r; if(!r) return; if(r==="ask") asking=true; else {asking=false; if(r==="yes") restartTCS();} drawRestart(); refreshProto();});
-  const C=COMPARE, long=d=>P.D(d).toLocaleDateString("en-GB",{day:"numeric",month:"long"}), G=Object.fromEntries(P.GOALS);
-  const tot=k=>C.rows.reduce((a,r)=>a+r[k].h,0), diff=C.rows.filter(r=>r.a.h!==r.b.h||r.a.v!==r.b.v);
-  const row=r=>`<tr><td>${r.name}<br><span class="muted small">${r.lane}</span></td><td class="n">${r.a.v} video${r.a.v===1?"":"s"}<br>${r.a.h} h</td><td class="n">${r.b.v} video${r.b.v===1?"":"s"}<br><span class="${r.b.h>r.a.h?"up":r.b.h<r.a.h?"down":""}">${r.b.h} h</span></td></tr>`;
-  $("proto").innerHTML=`<div class="proto"><h2>Test page: old course or New Sankalp?</h2><p class="muted">Nothing here is saved. Ticks reset when you reload or switch.</p>
-    <table><tr><th>Finish date, from ${long(C.day)}, nothing ticked</th><th class="n">A · Old</th><th class="n">B · New</th></tr>${Object.keys(C.eta.a).map(g=>`<tr><td>${G[g]}</td><td class="n">${long(C.eta.a[g])}</td><td class="n">${long(C.eta.b[g])}</td></tr>`).join("")}
-    <tr><td>TCS study time</td><td class="n">${tot("a")} h</td><td class="n">${tot("b")} h</td></tr></table>
-    <p>${diff.length} of ${C.rows.length} TCS topics differ. Every other topic has the same videos in both.</p>
-    <table><tr><th>Topic</th><th class="n">A · Old</th><th class="n">B · New</th></tr>${diff.map(row).join("")}</table>
-    <details><summary><span class="n">All ${C.rows.length} TCS topics</span>${CHEV}</summary><table><tr><th>Topic</th><th class="n">A · Old</th><th class="n">B · New</th></tr>${C.rows.map(row).join("")}</table></details></div>`;
-  refreshProto();
-}
-function refreshProto(){if(!PROTO) return; drawRestart(); const t=$("pticks"); if(t) t.textContent=protoTicks();}
-const draw0=draw; draw=function(){draw0(); refreshProto();}; if(PROTO) protoInit();
+$("restart").addEventListener("click",e=>{const r=e.target.dataset.r; if(!r) return; if(r==="ask") asking=true; else {asking=false; if(r==="yes") change(()=>{P.restart(S,"tcs",today); for(const id of APT){delete before[id]; delete beforeW[id];} delete before.block;});} drawRestart();});
+const draw0=draw; draw=function(){draw0(); drawRestart();};
+// First visit: switching to New Sankalp is itself a restart, so Aptitude counts from today.
+if(!S.d.tcs) change(()=>P.restart(S,"tcs",today));
 draw(); requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
 </script>
 </html>

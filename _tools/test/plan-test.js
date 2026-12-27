@@ -105,3 +105,25 @@ console.log("SPLIT OK");
  const q6=P.blank(), m6={}; P.setDone(q6,"v1",P.T.v1.n,P.START); const d6=JSON.stringify(P.dates(q6,"v1")); P.tapVideo(q6,"v1",0,true,"2027-01-17",m6);
  A.equal(JSON.stringify(P.dates(q6,"v1")),d6,"dates kept"); A.equal(q6.tcs.v1,P.START);
  console.log("FUZZ REGRESSIONS OK");}
+
+// Restart: clears every Aptitude tick (Numerical, Reasoning, Verbal) and makes the restart day Aptitude's Day 1.
+// Other goals keep their ticks and their Day 1; TCS coding (c topics, under DSA) and one-off blocks are left alone.
+{const s=P.blank(), d="2027-01-05";
+ P.setDone(s,"n2",P.T.n2.n,P.START); P.tickVideo(s,"n3",0,true,P.START); s.tcs.r3=P.START; P.setDone(s,"d4",1,P.START); P.setDone(s,"k1",1,P.START); s.tcs.c5=P.START; s.x["2026-12-18@22.5"]=1;
+ const dsaBefore=P.schedule(s,d).goals.find(g=>g.id==="dsa").ahead;
+ P.restart(s,"tcs",d);
+ for(const k of ["num","rea","ver"]) for(const x of P.LANES[k].topics){A.equal(P.dates(s,x.id).length,0,x.id); A(!s.w[x.id],x.id); A(!s.tcs[x.id],x.id);}
+ A.equal(P.dates(s,"d4").length,1); A.equal(P.dates(s,"k1").length,1); A.equal(s.tcs.c5,P.START); A.equal(s.x["2026-12-18@22.5"],1);
+ A.equal(P.day1(s,"tcs"),d); A.equal(P.day1(s,"dsa"),P.START);
+ const g=P.schedule(s,d).goals; A.equal(g.find(g=>g.id==="tcs").ahead,0,"on time on the restart day"); A.equal(g.find(g=>g.id==="dsa").ahead,dsaBefore,"DSA's label doesn't move");
+ // the next day, nothing done: behind by exactly what the restart-day plan had for that day
+ const plan=P.schedule(P.blank(),d,true).days[0].blocks.filter(b=>["num","rea","ver"].includes(b.lane)).reduce((a,b)=>a+b.parts.reduce((a,p)=>a+p.x.h,0),0);
+ A.equal(P.schedule(s,P.add(d,1)).goals.find(g=>g.id==="tcs").ahead,-plan);
+ // doing the restart day's Aptitude blocks keeps it on time
+ const s2=JSON.parse(JSON.stringify(s)); for(const b of P.schedule(s2,d).days[0].blocks.filter(b=>["num","rea","ver"].includes(b.lane))) P.toggle(s2,P.schedule(s2,d).days[0].blocks.find(x=>x.key===b.key),d);
+ A.equal(P.schedule(s2,P.add(d,1)).goals.find(g=>g.id==="tcs").ahead,0);
+ // a Day 1 that isn't a date, or is before the plan's start, counts as the start
+ A.equal(P.day1({...P.blank(),d:{tcs:"junk"}},"tcs"),P.START); A.equal(P.day1({...P.blank(),d:{tcs:"2026-01-01"}},"tcs"),P.START);
+ // restarting twice moves Day 1 again
+ P.restart(s,"tcs",P.add(d,3)); A.equal(P.day1(s,"tcs"),P.add(d,3));
+ console.log("RESTART OK");}

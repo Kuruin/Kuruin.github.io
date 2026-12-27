@@ -1,5 +1,5 @@
 // Every video in the plan, under its topic: [title, seconds, YouTube id if it has a public link].
-// Campus Monk videos (TCS topics) need the course login, so they have no link. PROTOTYPE: TCS topics from New Sankalp 10.0 (course 904947) recorded content, read 27 Dec 2026.
+// Campus Monk videos (TCS topics) need the course login, so they have no link. TCS topics from New Sankalp 10.0 (course 904947), read 27 Dec 2026; DSA as in today/videos.js.
 // PROBLEMS: LeetCode problems the DSA sprint sets for each lesson.
 const VIDEOS={"n1":[["Part 1: Number System from Basic",6295],["Part 2: Number System Updated Questions",5213],["Part 3: UNIT DIGIT & FACTORS",4556],["1: LCM/ HCF from basic",5832]],
 "n2":[["1: Percentage All Type",5641],["02: Percentage",4269],["03: Percentage",3978]],

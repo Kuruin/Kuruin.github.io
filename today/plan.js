@@ -82,7 +82,9 @@ const Plan=(()=>{
 
   // Every day from today until nothing is left.
   // The plan as it stood on day 1, with nothing ticked: what each subject should have covered by a given day.
-  let BASE=null; const baseline=()=>BASE??=schedule(blank(),START,true);
+  // A goal can have its own Day 1, saved as s.d[goal] when it restarts. Its label compares with the plan as it stood that day.
+  const BASE={}; const baseline=day=>BASE[day]??=schedule(blank(),day,true);
+  const day1=(s,goal)=>{const d=s.d?.[goal]; return isDate(d)&&d>START?d:START;};
   function schedule(s,today,isBase){
     const q={}, when={}, finish={};
     for(const [k,L] of Object.entries(LANES)){ q[k]=[]; finish[k]=null;
@@ -117,12 +119,18 @@ const Plan=(()=>{
       // ahead: hours this subject is ahead (+) or behind (-) of the day-1 plan. Only its own ticks count. Today's planned work done today is on time; more is ahead.
       let ahead=0;
       if(!isBase){const mine=new Set(ls.map(([k])=>k)); let before=0, due=0;
-        for(const d of baseline().days){if(d.day>today) break; for(const b of d.blocks) if(mine.has(b.lane)) for(const p of b.parts) d.day<today?before+=p.x.h:due+=p.x.h;}
+        for(const d of baseline(day1(s,id)).days){if(d.day>today) break; for(const b of d.blocks) if(mine.has(b.lane)) for(const p of b.parts) d.day<today?before+=p.x.h:due+=p.x.h;}
         let done=0, now=0; for(const x of xs){const a=dates(s,x.id); done+=a.length*x.h; now+=a.filter(d=>d===today).length*x.h;}
         ahead=done-before-Math.min(now,due);}
       return {id,name,eta:ls.map(([k])=>finish[k]).sort().at(-1),topics:xs.length,done:xs.filter(x=>when[x.id].all).length,ahead,
         blocks:xs.reduce((a,x)=>a+x.n*x.size,0),blocksDone:xs.reduce((a,x)=>a+when[x.id].done*x.size,0)};});
     return {days,when,goals};
+  }
+  // Restart a goal: clear every tick of its topics (finished blocks, videos, /tcs ticks) and make today its Day 1.
+  // Topics of other goals, such as TCS coding under DSA, and one-off blocks are left alone.
+  function restart(s,goal,today){
+    for(const L of Object.values(LANES)) if(L.goal===goal) for(const x of L.topics){delete s.p[x.id]; if(s.w) delete s.w[x.id]; if(s.tcs) delete s.tcs[x.id];}
+    (s.d??={})[goal]=today;
   }
   // mem (optional, the page's memory): unticking a block straight after ticking it puts back exactly what was there.
   function toggle(s,b,today,mem){
@@ -180,6 +188,6 @@ const Plan=(()=>{
     for(const id in OLD) if(Array.isArray(p[id])&&T[id]){const a=p[id].filter(isDate), k=a.length>=OLD[id]?T[id].n:Math.floor(a.length/OLD[id]*T[id].n); q[id]=[...a,...Array(T[id].n).fill(a.at(-1))].slice(0,k); if(!k) delete q[id];}
     return q;};
   const planned=Object.fromEntries(schedule(blank(),START).goals.map(g=>[g.id,g.eta]));
-  return {VIDS,tickVideo,tapVideo,videosDone,videoOn,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
+  return {restart,day1,VIDS,tickVideo,tapVideo,videosDone,videoOn,upgrade,group,START,LANES,GOALS,T,D,ymd,add,gap,dates,setDone,schedule,toggle,title,part,time,dayOf,isNow,label,video,blank,planned};
 })();
 if(typeof module!=="undefined") module.exports=Plan;
